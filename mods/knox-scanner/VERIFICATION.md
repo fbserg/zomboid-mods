@@ -1,5 +1,13 @@
 # Release verification
 
+## 0.2.0 automatic crew log
+
+Published on December 8, 2026 to the existing Workshop item 3842315081. All nine files downloaded from Steam matched the source. Public listing copy, ownership, visibility and the existing gallery were checked against Steam.
+
+Seventeen portable tests cover report formatting, optional character names, vehicle transitions, weapon breakage, the five-kill threshold, skill levels, and successful versus cancelled and unchanged renames. Two Build 42.22.2 clients ran the installed Workshop runtime, wrote named bag renames and injury recoveries, and completed the existing reconnect, death and performance checks. The rename probe called the vanilla UI completion handler with a real item. Trips, fight bursts, breakage, and skill milestones have portable coverage. The first downloaded run measured a 2.125 ms line-write p95 against the 2 ms budget. The full repeat kept the same release and budgets. The downloaded client measured a 0.125 ms line-write p95. The multiplayer test used a disposable server.
+
+[Published qualification](../../docs/evidence/knox-scanner-0.2.0/qualification.json) · [Measured performance](../../docs/evidence/knox-scanner-0.2.0/performance.json)
+
 ## 0.1.0 first release
 
 Published 2026-11-19 as [Workshop item 3842315081](https://steamcommunity.com/sharedfiles/filedetails/?id=3842315081). Build 42.22.2, revision 3d39148846. No dependencies.

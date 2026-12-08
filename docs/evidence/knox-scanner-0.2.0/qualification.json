@@ -1,0 +1,91 @@
+{
+  "mod": "knox-scanner",
+  "build": "42.22.2",
+  "game_jar_sha256": "3c4a7c5f149d784758c6fb5f8fa85f3a21d572e38bc081400e89035f8120d287",
+  "support_limits": {
+    "scope": "A client-only mod. The native gate proves a dedicated server loads the shared file, writes no feed and saves nothing across a real restart. All behaviour runs in the two-client gate.",
+    "events": "Two real clients write and read back kills, town, bitten, hurt, power, helicopter, days, request, horde and death lines. State changes are set through engine setters on the real character, then the production poll runs. The kill milestone and the baseline come from the real EveryOneMinute hook. The town arrival clears the remembered town at real coordinates. No character walks across a border. Landmark and storm lines have portable coverage only. The real room and weather objects are read without a line. The two-client check also confirms recovery and opt-in named reports from the vanilla bag rename handler. Vehicle trips, fight bursts, breakage and skill thresholds have portable coverage.",
+    "multiplayer": "Loopback dedicated server with two real clients and one client restart. Whether a live server sends the helicopter schedule and weather period start to clients is unverified.",
+    "performance": "The multiplayer suite returns the performance artifact, because the mod only runs on clients. 31 samples of 2,000 polls from a 1 ms clock. Budgets: switched-off poll 0.005 ms, quiet poll 0.05 ms, zombie scan 0.0015 ms per listed zombie, line write 2 ms, 16 MiB whole-JVM growth after 20,000 polls. The scan ran against 45 real zombies, not a city-sized list. Hidden clients, so no frame-rate claim. The mod has no per-frame hook.",
+    "compatibility": "Vanilla Build 42.22.2, no dependencies. The feed format beyond Discord webhooks and the shipped scripts is unverified against third-party tools."
+  },
+  "mode": "published",
+  "source_fingerprint": "7050477c1fdf6ac5e4edaaccadfe441ca671d01bf706b6968713de84883fa920",
+  "gates": {
+    "portable": {
+      "id": "20261208T054742-ee06e7b3d3d8",
+      "suite": "knox-scanner",
+      "executor": "sublet",
+      "source_commit": "efbf4f33c2efd989e188e49057859912c9c81eeb",
+      "commit": "47961a978f24051401eff6263cf1e026400e5e05",
+      "tree": "558698055e5f042f88f87247943785c32ecdb3ba",
+      "outcome": "passed",
+      "cleanup": true,
+      "seconds": 0.276
+    },
+    "static": {
+      "id": "20261208T054746-ed3485d04aa3",
+      "suite": "scanner-static",
+      "executor": "SERGBOOK.local",
+      "source_commit": "efbf4f33c2efd989e188e49057859912c9c81eeb",
+      "commit": "1301567e7686541b705cd18e2fe0a67f9a69bcb1",
+      "tree": "558698055e5f042f88f87247943785c32ecdb3ba",
+      "outcome": "passed",
+      "cleanup": true,
+      "seconds": 4.842
+    },
+    "native": {
+      "id": "20261208T054753-5c060acfd35e",
+      "suite": "scanner-engine",
+      "executor": "SERGBOOK.local",
+      "source_commit": "efbf4f33c2efd989e188e49057859912c9c81eeb",
+      "commit": "060d4be3eaa9e35ad51e498955de54c3fad9ee73",
+      "tree": "558698055e5f042f88f87247943785c32ecdb3ba",
+      "outcome": "passed",
+      "cleanup": true,
+      "seconds": 61.092
+    },
+    "multiplayer": {
+      "id": "20261208T054855-7a46b205c3dd",
+      "suite": "scanner-release",
+      "executor": "SERGBOOK.local",
+      "source_commit": "efbf4f33c2efd989e188e49057859912c9c81eeb",
+      "commit": "a98644da73c48306c932045f5d0dc7d1bde86483",
+      "tree": "558698055e5f042f88f87247943785c32ecdb3ba",
+      "outcome": "passed",
+      "cleanup": true,
+      "seconds": 140.701
+    },
+    "persistence": {
+      "id": "20261208T054753-5c060acfd35e",
+      "suite": "scanner-engine",
+      "executor": "SERGBOOK.local",
+      "source_commit": "efbf4f33c2efd989e188e49057859912c9c81eeb",
+      "commit": "060d4be3eaa9e35ad51e498955de54c3fad9ee73",
+      "tree": "558698055e5f042f88f87247943785c32ecdb3ba",
+      "outcome": "passed",
+      "cleanup": true,
+      "seconds": 61.092
+    },
+    "performance": {
+      "id": "20261208T055118-cfaa92e9e795",
+      "suite": "scanner-qualified-mp",
+      "executor": "SERGBOOK.local",
+      "source_commit": "efbf4f33c2efd989e188e49057859912c9c81eeb",
+      "commit": "cacc4c701e85b0e39e856eb9d9dace6f5c28a478",
+      "tree": "558698055e5f042f88f87247943785c32ecdb3ba",
+      "outcome": "passed",
+      "cleanup": true,
+      "seconds": 132.328
+    },
+    "visual": {
+      "outcome": "reviewed",
+      "evidence": "workshop/visual-review.json"
+    },
+    "package": {
+      "outcome": "passed",
+      "sha256": "41198f532e6e0a539007dd3bfd3bc934abf78374a077dcdc6aa51890e50c5ae1"
+    }
+  },
+  "outcome": "passed"
+}
