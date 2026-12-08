@@ -30,5 +30,19 @@
     "IGUI_KnoxScanner_request": "Broadcast request key",
     "IGUI_KnoxScanner_request_tip": "The key below writes a request event.",
     "IGUI_KnoxScanner_requestKey": "Request a broadcast",
-    "IGUI_KnoxScanner_requestKey_tip": "Unbound by default."
+    "IGUI_KnoxScanner_requestKey_tip": "Unbound by default.",
+    "IGUI_KnoxScanner_trip": "Vehicle trips",
+    "IGUI_KnoxScanner_trip_tip": "Boarding, driver or passenger, and where you get out.",
+    "IGUI_KnoxScanner_fight": "Fights",
+    "IGUI_KnoxScanner_fight_tip": "Five or more kills in one game minute.",
+    "IGUI_KnoxScanner_recovery": "Recoveries",
+    "IGUI_KnoxScanner_recovery_tip": "Health rises to seventy percent after falling below half.",
+    "IGUI_KnoxScanner_breakage": "Broken equipment",
+    "IGUI_KnoxScanner_breakage_tip": "An item last observed in your primary hand reaches zero condition.",
+    "IGUI_KnoxScanner_names": "Include my survivor’s name",
+    "IGUI_KnoxScanner_names_tip": "Use your character name in personal reports sent to the feed. Off by default.",
+    "IGUI_KnoxScanner_label": "Renamed items",
+    "IGUI_KnoxScanner_label_tip": "Record the old and new names when you rename a bag, map or food.",
+    "IGUI_KnoxScanner_skill": "Skill milestones",
+    "IGUI_KnoxScanner_skill_tip": "Reach level five or ten in a skill."
 }

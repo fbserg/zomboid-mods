@@ -4,7 +4,7 @@ A Build 42.22 client mod with no dependencies. It writes the big moments of your
 
 ## Events
 
-Each one has a tick box under Options, Mods, Knox Scanner, next to a master switch. All start on.
+Each one has a tick box under Options, Mods, Knox Scanner, next to a master switch. Event switches start on. Character names are opt-in.
 
 | Kind | Fires when |
 |---|---|
@@ -19,6 +19,12 @@ Each one has a tick box under Options, Mods, Knox Scanner, next to a master swit
 | `horde` | 40 or more zombies within 20 tiles, at most once per 6 game hours |
 | `kills` | Every 100 zombie kills |
 | `days` | Every 7th day survived |
+| `trip` | A poll sees you board or exit a vehicle. Records the model, driver/passenger on entry, and origin on exit. |
+| `fight` | Five or more new kills between consecutive game-minute samples. At a hundred-kill boundary the milestone takes precedence. |
+| `breakage` | Equipment seen usable in the primary hand reaches zero condition. |
+| `recovery` | Health reaches 70 after a reading below 50. |
+| `label` | Rename a bag, map or food using the usual inventory menu. Records the old and new names once the change succeeds. |
+| `skill` | Reach level five or ten in a skill. |
 | `request` | You press the "Request a broadcast" key. Unbound by default |
 
 "Show a note" puts a short note above your character each time a line is written.
@@ -29,7 +35,7 @@ A line looks like this:
 {"username":"Knox Scanner","content":"\ud83d\udce1 horde | Muldraugh | day 12, 14:00 | A horde of about 45 zombies is closing in on a survivor.","kind":"horde","place":"Muldraugh","day":12,"hour":14,"text":"A horde of about 45 zombies is closing in on a survivor."}
 ```
 
-`username` and `content` make the line a ready Discord webhook message. `kind`, `place`, `day`, `hour` and `text` are for every other tool. The line carries no player or character name.
+`username` and `content` make the line a ready Discord webhook message. `kind`, `place`, `day`, `hour` and `text` are for every other tool. Personal events include the in-game minute and, when enabled in Mod Options, the survivor’s character name in both the text and a `character` field. World events remain anonymous. Each client writes its own journal. To pool reports, point each player’s companion at the same Discord channel. Vehicle changes and equipment damage between samples can go unseen.
 
 ## Post the feed to Discord
 

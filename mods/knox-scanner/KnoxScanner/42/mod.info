@@ -1,7 +1,7 @@
 name=Knox Scanner
 id=KnoxScanner
 author=ModeratExtremist
-modversion=0.1.0
+modversion=0.2.0
 versionMin=42.22.0
 category=features
 url=https://github.com/fbserg/zomboid-mods/tree/main/mods/knox-scanner
@@ -15,5 +15,5 @@ description=A one-line command outside the game posts each line to a Discord cha
 description=<H2> Controls <LINE> <TEXT>
 description=Options, Mods, Knox Scanner has a master switch and a tick box for every event. A short note above your character confirms each line. An optional key writes a request event. <LINE> <LINE>
 description=<H2> Setup and limits <LINE> <TEXT>
-description=No required mods. It runs on your own game and reports your own character. A multiplayer server must list KnoxScanner for its players to load it. The feed carries no player names. <LINE> <LINE>
+description=No required mods. It runs on your own game and reports your own character. A multiplayer server must list KnoxScanner for its players to load it. Enable survivor names to credit your character. Renaming a bag or food records its old and new label. Skill milestones are automatic. The scanner also records vehicle trips, fights, recoveries and broken equipment. <LINE> <LINE>
 description=The game cannot post by itself, so the outside command is needed. Safe to add or remove. No items, no saved data, nothing sent over the network. The first image is an illustration.

@@ -31,12 +31,12 @@ function getText(key, arg) return arg and key .. ":" .. arg or key end
 HaloTextHelper = {addText=function(player, text) notes[#notes+1] = text end}
 package.preload["KnoxScanner"] = function() end
 Events = setmetatable({}, {__index=function(t, k)
-    local e = {Add=function(fn) handlers[k] = fn end}
+    local e = {Add=function(fn) handlers[k] = fn end, Remove=function(fn) handlers[k] = nil end}
     rawset(t, k, e); return e
 end})
-clock = {age=24*11+14, hour=14, nights=11, heliDay=-1, heliStart=9, heliEnd=19}
+clock = {minute=0, age=24*11+14, hour=14, nights=11, heliDay=-1, heliStart=9, heliEnd=19}
 function getGameTime() return {
-    getWorldAgeHours=function() return clock.age end, getHour=function() return clock.hour end,
+    getWorldAgeHours=function() return clock.age end, getHour=function() return clock.hour end, getMinutes=function() return clock.minute end,
     getTimeOfDay=function() return clock.hour end, getNightsSurvived=function() return clock.nights end,
     getHelicopterDay1=function() return clock.heliDay end,
     getHelicopterStartHour=function() return clock.heliStart end, getHelicopterEndHour=function() return clock.heliEnd end} end
@@ -51,6 +51,10 @@ me = {x=9000, y=9000, dead=false, room=nil, bites=0, health=100, kills=0, hours=
 function me:DistToSquared(other) return (other:getX() - self.x) ^ 2 + (other:getY() - self.y) ^ 2 end
 function me:getX() return self.x end
 function me:getY() return self.y end
+function me:getFullName() return 'Audrey Cook' end
+function me:getVehicle() return self.vehicle end
+function me:getPrimaryHandItem() return self.held end
+ISVehicleMenu = {getVehicleDisplayName=function(v) return v.label end}
 function me:isDead() return self.dead end
 function me:isLocalPlayer() return self.localPlayer end
 function me:getZombieKills() return self.kills end
@@ -91,7 +95,7 @@ class Scanner(unittest.TestCase):
         self.assertTrue(raw[0].endswith("\n") and raw[0].isascii())
         self.assertEqual(json.loads(raw[0]), {"username": "Knox Scanner",
             "content": "\U0001F4E1 town | Muldraugh | day 12, 14:00 | A survivor reached Muldraugh.",
-            "kind": "town", "place": "Muldraugh", "day": 12, "hour": 14, "text": "A survivor reached Muldraugh."})
+            "kind": "town", "place": "Muldraugh", "day": 12, "hour": 14, "minute": 0, "allowed_mentions": {"parse": []}, "text": "A survivor reached Muldraugh."})
         self.assertEqual(list(self.g.notes.values()), ["IGUI_KnoxScanner_sent:town"])
 
     def test_leaving_and_returning_to_the_same_town_is_silent(self):
@@ -128,7 +132,7 @@ class Scanner(unittest.TestCase):
         for health in (40, 60, 40, 80, 40):
             self.g.me.health = health
             self.poll()
-        self.assertEqual(len(self.lines()), 2)
+        self.assertEqual([line.split()[1] for line in self.lines()], ["hurt", "recovery", "hurt"])
 
     def test_helicopter_reports_once_inside_its_window(self):
         self.poll()
@@ -195,6 +199,50 @@ class Scanner(unittest.TestCase):
     def test_text_with_quotes_stays_valid_json(self):
         self.g.KnoxScanner.emit("request", 'He said "run" \\ fast')
         self.assertEqual(json.loads(list(self.g.written.values())[0])["text"], 'He said "run" \\ fast')
+
+    def test_named_trip_breakage_fight_and_recovery(self):
+        self.g.opts.names = True
+        self.lua.execute("me.held={hp=1,getCondition=function(o) return o.hp end,getDisplayName=function() return 'Bat' end}")
+        self.poll()
+        self.lua.execute("me.vehicle={label='School Bus',getDriver=function() return me end}; me.held.hp=0")
+        self.g.clock.minute = 19
+        self.g.clock.age += 1 / 60
+        self.g.me.kills = 7
+        self.poll()
+        self.g.me.vehicle = None
+        self.poll()
+        self.poll()
+        rows = [json.loads(line) for line in self.g.written.values()]
+        self.assertEqual([r["kind"] for r in rows], ["trip", "breakage", "fight", "trip"])
+        self.assertTrue(all(r["character"] == "Audrey Cook" and "14:19" in r["content"] for r in rows))
+        self.assertIn("took the wheel", rows[0]["text"])
+        self.assertIn("countryside", rows[-1]["text"])
+        self.assertIn("Bat broke", rows[1]["text"])
+        self.assertIn("7 in one game minute", rows[2]["text"])
+
+    def test_rename_records_only_accepted_changes_and_preserves_handler(self):
+        self.lua.execute('''local function rename(_,button,player,item)
+            if button.internal == "OK" and button.label ~= "" then item.name=button.label end
+            return "vanilla"
+        end
+        ISInventoryPaneContextMenu={onRenameBagClick=rename,onRenameFoodClick=rename}
+        handlers.OnGameStart()
+        bag={name="Garbage Bag",getName=function(o) return o.name end}
+        renameBag=ISInventoryPaneContextMenu.onRenameBagClick
+        assert(renameBag(nil,{internal="CANCEL",label="x"},me,bag)=="vanilla")
+        assert(renameBag(nil,{internal="OK",label=""},me,bag)=="vanilla")
+        assert(renameBag(nil,{internal="OK",label='szils "dont touch"'},me,bag)=="vanilla")
+        ''')
+        self.assertEqual(len(self.lines()), 1)
+        self.assertIn('szils "dont touch"', self.lines()[0])
+
+    def test_skill_only_for_local_milestone(self):
+        self.poll()
+        self.g.handlers.LevelPerk(self.g.me, "Tailoring", 4, True)
+        self.g.handlers.LevelPerk(self.g.me, "Tailoring", 5, False)
+        self.g.handlers.LevelPerk(self.g.me, "Tailoring", 10, True)
+        self.assertEqual(len(self.lines()), 1)
+        self.assertIn("level 10 in Tailoring", self.lines()[0])
 
     def test_dead_player_is_not_polled(self):
         self.poll()

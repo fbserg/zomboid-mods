@@ -51,7 +51,7 @@ S.LANDMARKS = {
 
 -- Tick boxes in Mod Options, in display order. Every event kind is one of these ids.
 S.TOGGLES = { "enabled", "note", "death", "bitten", "hurt", "town", "landmark", "helicopter", "power",
-    "storm", "horde", "kills", "days", "request" }
+    "storm", "horde", "kills", "days", "request", "trip", "fight", "recovery", "breakage", "label", "skill" }
 
 function S.on(id)
     return S.options:getOption(id):getValue()
@@ -71,7 +71,11 @@ function S.landmarkIn(roomName)
 end
 
 local function quoted(text)
-    return '"' .. string.gsub(string.gsub(text, "\\", "\\\\"), '"', '\\"') .. '"'
+    local escaped = string.gsub(text, '[%c\\"]', function(c)
+        if c == '"' or c == '\\' then return '\\' .. c end
+        return string.format("\\u%04x", string.byte(c))
+    end)
+    return '"' .. escaped .. '"'
 end
 
 function S.note(player, kind)
@@ -81,16 +85,25 @@ end
 function S.emit(kind, text)
     if not (S.on("enabled") and S.on(kind)) then return end
     local player = getSpecificPlayer(0)
+    if not player then return end
+    local actor
+    if S.on("names") and kind ~= "power" and kind ~= "storm" and kind ~= "helicopter" then
+        actor = player:getFullName()
+        text = string.gsub(text, "^[Aa] survivor", function() return actor end)
+        text = string.gsub(text, "closing in on a survivor%.$", function() return "closing in on " .. actor .. "." end)
+    end
     local time = getGameTime()
+    local minute = time:getMinutes()
     local hour = time:getHour()
     local day = math.floor(time:getWorldAgeHours() / 24) + 1
     local place = S.townAt(player:getX(), player:getY()) or "the countryside"
-    local content = kind .. " | " .. place .. " | day " .. day .. ", " .. (hour < 10 and "0" or "") .. hour .. ":00 | " .. text
+    local content = kind .. " | " .. place .. " | day " .. day .. ", " .. (hour < 10 and "0" or "") .. hour .. string.format(":%02d | ", minute) .. text
     local writer = getFileWriter(S.FILE, true, true)
     -- 📡 is the satellite antenna emoji as a JSON escape, so the file stays ASCII.
     writer:write('{"username":"Knox Scanner","content":"\\ud83d\\udce1 ' .. string.sub(quoted(content), 2)
         .. ',"kind":' .. quoted(kind) .. ',"place":' .. quoted(place) .. ',"day":' .. day .. ',"hour":' .. hour
-        .. ',"text":' .. quoted(text) .. '}\n')
+        .. ',"minute":' .. minute .. (actor and ',"character":' .. quoted(actor) or "")
+        .. ',"allowed_mentions":{"parse":[]},"text":' .. quoted(text) .. '}\n')
     writer:close()
     if S.on("note") then S.note(player, kind) end
 end
@@ -117,7 +130,11 @@ function S.poll()
     local town = S.townAt(player:getX(), player:getY())
     local bites = body:getNumPartsBitten()
     local health = body:getOverallBodyHealth()
-    local killMark = math.floor(player:getZombieKills() / S.KILL_STEP)
+    local kills = player:getZombieKills()
+    local killMark = math.floor(kills / S.KILL_STEP)
+    local vehicle = S.on("trip") and player:getVehicle() or nil
+    local held = S.on("breakage") and player:getPrimaryHandItem() or nil
+    local usable = held and held:getCondition() > 0
     local power = getWorld():isHydroPowerOn()
     local helicopter = time:getNightsSurvived() == time:getHelicopterDay1()
         and time:getTimeOfDay() >= time:getHelicopterStartHour() and time:getTimeOfDay() < time:getHelicopterEndHour()
@@ -129,11 +146,34 @@ function S.poll()
     end
     local was = S.state
     if not was then
-        S.state = { town = town, landmark = landmark, bites = bites, hurt = health < 50, killMark = killMark,
+        S.state = { vehicle = vehicle, held = held, usable = usable, kills = kills, age = time:getWorldAgeHours(), town = town, landmark = landmark, bites = bites, hurt = health < 50, killMark = killMark,
             power = power, helicopter = helicopter, hordeAt = -S.HORDE_COOLDOWN_HOURS }
         return
     end
 
+    if not S.on("trip") then was.ride, was.origin = nil, nil end
+    if vehicle ~= was.vehicle then
+        if vehicle then
+            local seat = vehicle:getDriver() == player and " took the wheel of " or " rode as a passenger in "
+            local model = ISVehicleMenu.getVehicleDisplayName(vehicle)
+            S.emit("trip", "A survivor" .. seat .. model .. ".")
+            was.ride = model
+            was.origin = town or "the countryside"
+        elseif was.ride then
+            S.emit("trip", "A survivor left " .. was.ride .. " after boarding in " .. was.origin .. ".")
+            was.ride, was.origin = nil, nil
+        end
+        was.vehicle = vehicle
+    end
+    if was.usable and was.held:getCondition() <= 0 then
+        S.emit("breakage", "A survivor's " .. was.held:getDisplayName() .. " broke.")
+    end
+    was.held, was.usable = held, usable
+    local age = time:getWorldAgeHours()
+    if killMark == was.killMark and kills - was.kills >= 5 and age > was.age and age - was.age < 2 / 60 then
+        S.emit("fight", "A survivor's kill count rose by " .. (kills - was.kills) .. " in one game minute.")
+    end
+    was.kills, was.age = kills, age
     if town and town ~= was.town then
         was.town = town
         S.emit("town", "A survivor reached " .. town .. ".")
@@ -147,7 +187,8 @@ function S.poll()
     if health < 50 and not was.hurt then
         was.hurt = true
         S.emit("hurt", "A survivor is badly hurt.")
-    elseif health >= 70 then
+    elseif health >= 70 and was.hurt then
+        S.emit("recovery", "A survivor recovered from below half health to at least seventy percent.")
         was.hurt = false
     end
     if killMark > was.killMark then

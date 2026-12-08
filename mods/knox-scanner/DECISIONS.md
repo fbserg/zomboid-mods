@@ -18,7 +18,7 @@ Decision: `EveryOneMinute` reads a handful of values and compares them with the 
 Evidence: the quiet poll measured 0.005 ms. The first scan read x and y separately and took 0.134 ms for 90 zombies, over its budget. One distance call took 0.036 ms for the same 90.
 Reopen if a measured city-sized zombie list makes the scan visible.
 
-## 2026-11-19: no player names in the feed
+## 2026-11-19: no player names in the feed (revisited December 8)
 
 Decision: lines say "a survivor" and carry no username or character name.
 Evidence: the feed is meant for shared channels and bots. A consumer that needs identity can add it from the webhook or the machine it runs on.
@@ -29,3 +29,7 @@ Reopen on request.
 Decision: `tests/checks.json` points the performance gate at `scanner-qualified-mp` and takes the artifact from Alice's client. The shared `--performance` runner is a server probe and cannot load a client mod.
 Evidence: the mod has no server behaviour to measure.
 Reopen if the shared runner gains a client performance mode.
+
+## 2026-12-08: optional character attribution
+
+Crew radio needs to connect eyewitness reports from different clients. People may enable character names for their personal reports. Shared world events stay anonymous so the radio can combine matching reports. Revisit if parties need multiple characters with the same name in one world.
