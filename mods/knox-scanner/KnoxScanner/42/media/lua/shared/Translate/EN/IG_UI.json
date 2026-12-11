@@ -52,5 +52,21 @@
     "IGUI_KnoxScanner_animal": "Animal encounters",
     "IGUI_KnoxScanner_animal_tip": "Inspect an animal carcass or see a hutch door open.",
     "IGUI_KnoxScanner_daybreak": "Daily radio clock",
-    "IGUI_KnoxScanner_daybreak_tip": "Write a shared clock marker when a new world day starts."
+    "IGUI_KnoxScanner_daybreak_tip": "Write a shared clock marker when a new world day starts.",
+    "IGUI_KnoxScanner_stash": "Drops and stashes",
+    "IGUI_KnoxScanner_stash_tip": "Move something from your inventory to the floor or another container.",
+    "IGUI_KnoxScanner_meal": "Meals",
+    "IGUI_KnoxScanner_meal_tip": "Report the food eaten, its condition and observed portion.",
+    "IGUI_KnoxScanner_craft": "Crafting",
+    "IGUI_KnoxScanner_craft_tip": "Report ingredients and finished items from handcrafting.",
+    "IGUI_KnoxScanner_fence": "Fence and wall climbs",
+    "IGUI_KnoxScanner_fence_tip": "Climb over a barrier or finish a climb on the original tile.",
+    "IGUI_KnoxScanner_fall": "Falls",
+    "IGUI_KnoxScanner_fall_tip": "Fall to the ground or to a lower floor.",
+    "IGUI_KnoxScanner_injury": "Impact injuries",
+    "IGUI_KnoxScanner_injury_tip": "Take damage from a fall, weapon hit or vehicle accident.",
+    "IGUI_KnoxScanner_engine": "Ignition",
+    "IGUI_KnoxScanner_engine_tip": "Manual engine-start attempts, fuel level and a confirmed running engine.",
+    "IGUI_KnoxScanner_clothing": "Clothing changes",
+    "IGUI_KnoxScanner_clothing_tip": "Put on or take off clothing, including hats."
 }

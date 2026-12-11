@@ -31,7 +31,13 @@ function getText(key, arg) return arg and key .. ":" .. arg or key end
 HaloTextHelper = {addText=function(player, text) notes[#notes+1] = text end}
 package.preload["KnoxScanner"] = function() end
 Events = setmetatable({}, {__index=function(t, k)
-    local e = {Add=function(fn) handlers[k] = fn end, Remove=function(fn) handlers[k] = nil end}
+    local listeners = {}
+    local e = {Add=function(fn) listeners[#listeners+1] = fn end, Remove=function(fn)
+        for i,listener in ipairs(listeners) do if listener == fn then table.remove(listeners,i);break end end end}
+    handlers[k] = function(...)
+        local snapshot = {unpack(listeners)}
+        for _,fn in ipairs(snapshot) do fn(...) end
+    end
     rawset(t, k, e); return e
 end})
 clock = {minute=0, age=24*11+14, hour=14, nights=11, heliDay=-1, heliStart=9, heliEnd=19}
@@ -43,6 +49,7 @@ function getGameTime() return {
 power = true
 zones = {size=function() return mapZone and 1 or 0 end,get=function() return {getType=function() return mapZone end} end}
 ISInventoryTransferAction={start=function(a) end,perform=function(a) return "vanilla" end}
+ISStartVehicleEngine={perform=function() return "vanilla" end}
 ISGrabItemAction={start=function(a) end,perform=ISInventoryTransferAction.perform}
 AnimalContextMenu={doAnimalBodyMenu=function() return "vanilla" end}
 ISToggleHutchDoor={start=function() end,perform=function() end}
@@ -67,6 +74,8 @@ function me:getHoursSurvived() return self.hours end
 function me:getCurrentSquare() return {getRoom=function() return me.room and {getName=function() return me.room end} end} end
 function me:getBodyDamage() return {getNumPartsBitten=function() return me.bites end,
     getOverallBodyHealth=function() return me.health end} end
+function isClient() return true end
+function me:getWornItems() return {size=function() return 0 end} end
 function getSpecificPlayer(i) return i == 0 and me or nil end
 '''
 
@@ -77,6 +86,7 @@ class Scanner(unittest.TestCase):
         self.lua.execute(FIXTURE)
         self.lua.execute((LUA / "shared/KnoxScanner.lua").read_text())
         self.lua.execute((LUA / "client/KnoxScannerClient.lua").read_text())
+        self.lua.execute((LUA / "client/KnoxScannerTravel.lua").read_text())
         self.g = self.lua.globals()
 
     def poll(self):
@@ -209,7 +219,7 @@ class Scanner(unittest.TestCase):
         self.g.opts.names = True
         self.lua.execute("me.held={hp=1,getCondition=function(o) return o.hp end,getDisplayName=function() return 'Bat' end}")
         self.poll()
-        self.lua.execute("me.vehicle={label='School Bus',getDriver=function() return me end}; me.held.hp=0")
+        self.lua.execute("me.vehicle={label='School Bus',getId=function() return 43 end,getDriver=function() return me end}; me.held.hp=0")
         self.g.clock.minute = 19
         self.g.clock.age += 1 / 60
         self.g.me.kills = 7
@@ -240,6 +250,43 @@ class Scanner(unittest.TestCase):
         ''')
         self.assertEqual(len(self.lines()), 1)
         self.assertIn('szils "dont touch"', self.lines()[0])
+
+    def test_fence_fall_and_injury_use_local_observations(self):
+        self.lua.execute('''local function state(id) return {instance=function() return id end} end
+            ClimbOverFenceState=state(1); ClimbOverWallState=state(2)
+            PlayerFallingState=state(3); PlayerFallDownState=state(4)
+            function me:getZ() return self.z or 0 end
+            KnoxScanner.poll()
+            handlers.OnAIStateChange({},1,nil)
+            handlers.OnAIStateChange(me,1,nil)
+            me.x=me.x+1; handlers.OnAIStateChange(me,0,1)
+            handlers.OnAIStateChange(me,2,0); handlers.OnAIStateChange(me,0,2)
+            me.z=2; handlers.OnAIStateChange(me,3,0); me.z=0; handlers.OnAIStateChange(me,4,3)
+            handlers.OnPlayerGetDamage(me,"FALLDOWN",12)
+            handlers.OnPlayerGetDamage(me,"BLEEDING",3)
+            ''')
+        self.assertEqual([json.loads(r)["text"] for r in self.g.written.values()], [
+            "A survivor climbed over a fence.", "A survivor tried to climb a high wall and ended up on the same tile.",
+            "A survivor fell 2 floors.", "A survivor took damage in a fall."])
+
+    def test_clothing_diff_and_driver_start(self):
+        self.lua.execute('''ISInventoryPaneContextMenu={}; handlers.OnGameStart(); KnoxScanner.poll()
+            local hat={getID=function() return 9 end,getDisplayName=function() return "Cowboy Hat" end}
+            function instanceof(o,t) return t=="Clothing" and o==hat end
+            function me:getWornItems() return {size=function() return 1 end,getItemByIndex=function() return hat end} end
+            handlers.OnClothingUpdated(me); handlers.OnClothingUpdated(me)
+            opts.names=true
+            local tank={getContainerCapacity=function() return 50 end,getContainerContentAmount=function() return 4 end}
+            me.vehicle={label="Van",isDriver=function() return true end,getDriver=function() return me end,
+                getPartById=function() return tank end,isEngineRunning=function() return true end,getId=function() return 43 end}
+            assert(ISStartVehicleEngine.perform({character=me})=="vanilla")
+            KnoxScanner.poll(); me.vehicle=nil; KnoxScanner.poll()
+            ''')
+        rows = [json.loads(r) for r in self.g.written.values()]
+        self.assertEqual([r["kind"] for r in rows], ["clothing", "engine", "engine", "trip", "trip"])
+        self.assertIn("Cowboy Hat", rows[0]["text"])
+        self.assertIn("fuel gauge at 8%", rows[1]["text"])
+        self.assertTrue(all(r["vehicle_id"] == 43 and r["content"].endswith(" [vehicle 43]") for r in rows[1:]))
 
     def test_skill_only_for_local_milestone(self):
         self.poll()

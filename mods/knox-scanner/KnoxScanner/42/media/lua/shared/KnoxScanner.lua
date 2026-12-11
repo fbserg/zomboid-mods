@@ -52,7 +52,8 @@ S.LANDMARKS = {
 -- Tick boxes in Mod Options, in display order. Every event kind is one of these ids.
 S.TOGGLES = { "enabled", "note", "death", "bitten", "hurt", "town", "landmark", "helicopter", "power",
     "storm", "horde", "kills", "days", "request", "trip", "fight", "recovery", "breakage", "label", "skill",
-    "farm", "loot", "animal", "daybreak" }
+    "farm", "loot", "animal", "daybreak",
+    "stash", "meal", "craft", "fence", "fall", "injury", "engine", "clothing" }
 
 function S.on(id)
     return S.options:getOption(id):getValue()
@@ -83,7 +84,7 @@ function S.note(player, kind)
     HaloTextHelper.addText(player, getText("IGUI_KnoxScanner_sent", kind))
 end
 
-function S.emit(kind, text)
+function S.emit(kind, text, vehicleId)
     if not (S.on("enabled") and S.on(kind)) then return end
     local player = getSpecificPlayer(0)
     if not player then return end
@@ -99,11 +100,13 @@ function S.emit(kind, text)
     local day = math.floor(time:getWorldAgeHours() / 24) + 1
     local place = S.townAt(player:getX(), player:getY()) or "the countryside"
     local content = kind .. " | " .. place .. " | day " .. day .. ", " .. (hour < 10 and "0" or "") .. hour .. string.format(":%02d | ", minute) .. text
+    if actor and vehicleId then content = content .. " [vehicle " .. vehicleId .. "]" end
     local writer = getFileWriter(S.FILE, true, true)
     -- 📡 is the satellite antenna emoji as a JSON escape, so the file stays ASCII.
     writer:write('{"username":"Knox Scanner","content":"\\ud83d\\udce1 ' .. string.sub(quoted(content), 2)
         .. ',"kind":' .. quoted(kind) .. ',"place":' .. quoted(place) .. ',"day":' .. day .. ',"hour":' .. hour
         .. ',"minute":' .. minute .. (actor and ',"character":' .. quoted(actor) or "")
+        .. (actor and vehicleId and ',"vehicle_id":' .. vehicleId or "")
         .. ',"allowed_mentions":{"parse":[]},"text":' .. quoted(text) .. '}\n')
     writer:close()
     if S.on("note") then S.note(player, kind) end
@@ -187,9 +190,11 @@ function S.poll()
     if not was then
         S.state = { x = x, y = y, farm = farm, day = day, vehicle = vehicle, held = held, usable = usable, kills = kills, age = time:getWorldAgeHours(), town = town, landmark = landmark, bites = bites, hurt = health < 50, killMark = killMark,
             power = power, helicopter = helicopter, hordeAt = -S.HORDE_COOLDOWN_HOURS }
+        S.baselineTravel(player)
         return
     end
 
+    S.pollIgnition(player)
     confirmLoot(was)
     if farm and was.farm == false then S.emit("farm", "A survivor reached farmland.") end
     was.x, was.y, was.farm = x, y, farm
@@ -201,17 +206,18 @@ function S.poll()
         end
         was.hutch = nil
     end
-    if not S.on("trip") then was.ride, was.origin = nil, nil end
+    if not S.on("trip") then was.ride, was.origin, was.rideId = nil, nil, nil end
     if vehicle ~= was.vehicle then
         if vehicle then
             local seat = vehicle:getDriver() == player and " took the wheel of " or " rode as a passenger in "
             local model = ISVehicleMenu.getVehicleDisplayName(vehicle)
-            S.emit("trip", "A survivor" .. seat .. model .. ".")
+            was.rideId = S.vehicleId(vehicle)
+            S.emit("trip", "A survivor" .. seat .. model .. ".", was.rideId)
             was.ride = model
             was.origin = town or "the countryside"
         elseif was.ride then
-            S.emit("trip", "A survivor left " .. was.ride .. " after boarding in " .. was.origin .. ".")
-            was.ride, was.origin = nil, nil
+            S.emit("trip", "A survivor left " .. was.ride .. " after boarding in " .. was.origin .. ".", was.rideId)
+            was.ride, was.origin, was.rideId = nil, nil, nil
         end
         was.vehicle = vehicle
     end

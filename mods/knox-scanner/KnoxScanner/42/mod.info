@@ -1,7 +1,7 @@
 name=Knox Scanner
 id=KnoxScanner
 author=ModeratExtremist
-modversion=0.3.0
+modversion=0.4.0
 versionMin=42.22.0
 category=features
 url=https://github.com/fbserg/zomboid-mods/tree/main/mods/knox-scanner
