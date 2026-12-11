@@ -68,6 +68,9 @@ end
 local function watchStash(player, entries, dest, square, adjacent)
     local bag = dest and dest:getContainingItem()
     local label = dest and (bag and nameOf(bag) or getTextOrNull("IGUI_ContainerTitle_" .. dest:getType()) or dest:getType())
+    if bag and S.on("names") and bag:isCustomName() then
+        label = label .. " labeled " .. S.quoted(bag:getName())
+    end
     local function check()
         local found = ArrayList.new()
         if dest then

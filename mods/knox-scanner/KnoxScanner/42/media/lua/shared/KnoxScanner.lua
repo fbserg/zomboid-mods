@@ -72,7 +72,7 @@ function S.landmarkIn(roomName)
     end
 end
 
-local function quoted(text)
+function S.quoted(text)
     local escaped = string.gsub(text, '[%c\\"]', function(c)
         if c == '"' or c == '\\' then return '\\' .. c end
         return string.format("\\u%04x", string.byte(c))
@@ -103,11 +103,11 @@ function S.emit(kind, text, vehicleId)
     if actor and vehicleId then content = content .. " [vehicle " .. vehicleId .. "]" end
     local writer = getFileWriter(S.FILE, true, true)
     -- 📡 is the satellite antenna emoji as a JSON escape, so the file stays ASCII.
-    writer:write('{"username":"Knox Scanner","content":"\\ud83d\\udce1 ' .. string.sub(quoted(content), 2)
-        .. ',"kind":' .. quoted(kind) .. ',"place":' .. quoted(place) .. ',"day":' .. day .. ',"hour":' .. hour
-        .. ',"minute":' .. minute .. (actor and ',"character":' .. quoted(actor) or "")
+    writer:write('{"username":"Knox Scanner","content":"\\ud83d\\udce1 ' .. string.sub(S.quoted(content), 2)
+        .. ',"kind":' .. S.quoted(kind) .. ',"place":' .. S.quoted(place) .. ',"day":' .. day .. ',"hour":' .. hour
+        .. ',"minute":' .. minute .. (actor and ',"character":' .. S.quoted(actor) or "")
         .. (actor and vehicleId and ',"vehicle_id":' .. vehicleId or "")
-        .. ',"allowed_mentions":{"parse":[]},"text":' .. quoted(text) .. '}\n')
+        .. ',"allowed_mentions":{"parse":[]},"text":' .. S.quoted(text) .. '}\n')
     writer:close()
     if S.on("note") then S.note(player, kind) end
 end
@@ -143,7 +143,7 @@ local function confirmLoot(state)
         end
     end
     for _, name in ipairs(order) do
-        S.emit("loot", "A survivor picked up " .. counts[name] .. " x " .. quoted(name) .. ".")
+        S.emit("loot", "A survivor picked up " .. counts[name] .. " x " .. S.quoted(name) .. ".")
     end
     if not waiting then state.pendingLoot = nil end
 end

@@ -25,7 +25,7 @@ Each one has a tick box under Options, Mods, Knox Scanner, next to a master swit
 | `recovery` | Health reaches 70 after a reading below 50. |
 | `label` | Rename a bag, map or food using the usual inventory menu. Records the old and new names once the change succeeds. |
 | `skill` | Reach level five or ten in a skill. |
-| `stash` | Items reach an outside container or the ground. Records the destination and item names. |
+| `stash` | Items reach an outside container or the ground. Records the destination and item names. With names enabled, a renamed destination bag includes its type and custom label. |
 | `meal` | A completed food action changes the food’s remaining hunger value. Reports the portion of a full item and its observed condition. |
 | `craft` | Handcrafting yields inventory items. In MP, records new output IDs and selected ingredients the player consumed or depleted. |
 | `fence` | A fence or high-wall climb ends one tile over or on the original tile. |
@@ -51,10 +51,10 @@ A line looks like this:
 
 ## Post the feed to Discord
 
-Create a webhook in the channel: Edit Channel, Integrations, Webhooks, New Webhook, Copy Webhook URL. Then leave one of these running while you play.
+Create a webhook in the channel: Edit Channel, Integrations, Webhooks, New Webhook, Copy Webhook URL. Run one of these scripts, paste the URL at its private prompt, and leave it running while you play.
 
-- macOS and Linux: `companion/to-discord.sh WEBHOOK_URL`
-- Windows: `companion\to-discord.ps1 WEBHOOK_URL`
+- macOS and Linux: `companion/to-discord.sh`
+- Windows: `companion\to-discord.ps1`
 
 The mod cannot post by itself, because game Lua has no network access.
 

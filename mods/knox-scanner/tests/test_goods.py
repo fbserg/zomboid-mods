@@ -89,13 +89,28 @@ end
 class Goods(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime()
+        self.lua.execute((SOURCE.parent.parent / "shared/KnoxScanner.lua").read_text())
+        quote = self.lua.globals().KnoxScanner.quoted
         self.lua.execute(FIXTURE)
+        self.lua.globals().KnoxScanner.quoted = quote
         self.lua.execute(SOURCE.read_text())
         self.lua.execute("Events.OnGameStart.callback()")
 
     def check(self, scenario, *expected):
         self.lua.execute(scenario)
         self.assertEqual(list(self.lua.globals().written.values()), list(expected))
+
+    def test_stash_identifies_a_renamed_bag_as_a_bag(self):
+        self.check('''opts.names=true
+            local butter=item(6,'Butter'); inv.items=list(butter)
+            local bag=item(7,'Tote Bag')
+            function bag:isCustomName() return true end
+            function bag:getName() return 'Gun Safe' end
+            function dest:getContainingItem() return bag end
+            local action=transfer(butter, dest)
+            ISInventoryTransferAction.start(action); ISInventoryTransferAction.perform(action)
+            dest.items=list(butter); inv.items=list(); tick()''',
+            'stash: A survivor put Butter in Tote Bag labeled "Gun Safe".')
 
     def test_transfer_matches_ids_and_excludes_carried_containers(self):
         self.check("""
