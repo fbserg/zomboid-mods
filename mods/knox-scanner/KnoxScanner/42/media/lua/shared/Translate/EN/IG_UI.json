@@ -1,5 +1,5 @@
 {
-    "IGUI_KnoxScanner_about": "Writes the events ticked below to Zomboid/Lua/KnoxScanner.txt. A small command outside the game posts them to Discord or any other tool.",
+    "IGUI_KnoxScanner_about": "Selected events go to the multiplayer host journal. In single player or personal-journal mode, they go to Zomboid/Lua/KnoxScanner.txt.",
     "IGUI_KnoxScanner_sent": "Scanner: %1",
     "IGUI_KnoxScanner_enabled": "Scanner on",
     "IGUI_KnoxScanner_enabled_tip": "Master switch. Off writes nothing.",

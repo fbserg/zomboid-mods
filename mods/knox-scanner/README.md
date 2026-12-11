@@ -1,6 +1,19 @@
 # Knox Scanner
 
-A Build 42.22 client mod with no dependencies. It writes the big moments of your run to `Zomboid/Lua/KnoxScanner.txt`, one JSON line each. A one-line command outside the game posts each line to a Discord channel, where people can read the feed and a bot, a stream overlay or anything else can react.
+Knox Scanner gives a Build 42.22 multiplayer host one journal of the crew’s gameplay. The mod reports each player’s own observations to the server, which appends them to `Zomboid/Lua/KnoxScannerServer.txt`. One relay on the host can post the journal to Discord for Knox Country Radio. Players join normally after the host enables the mod.
+
+## Multiplayer setup
+
+Append Workshop item `3842315081` to `WorkshopItems` and `KnoxScanner` to `Mods` in the server configuration. Preserve existing entries. Restart the host with the updated Workshop item. The **Server Journal** sandbox option starts on.
+
+Create a webhook in the destination Discord channel’s integration settings. Download the relay for the host’s operating system.
+
+- macOS or Linux: [host-relay.py](https://raw.githubusercontent.com/fbserg/zomboid-mods/main/mods/knox-scanner/companion/host-relay.py). Run `python3 host-relay.py`. If your server uses a custom game cache, add `--cachedir PATH`.
+- Windows: [to-discord.ps1](https://raw.githubusercontent.com/fbserg/zomboid-mods/main/mods/knox-scanner/companion/to-discord.ps1). Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\to-discord.ps1 -ServerJournal`. For a custom game cache, add `-CacheDir PATH`.
+
+Paste the webhook at the hidden prompt and leave the relay running. It resumes from its last acknowledged event after a restart.
+
+Players who want credit by name turn on **Survivor names** under Options, Mods, Knox Scanner. Each player controls which observations their game sends.
 
 ## Events
 
@@ -47,11 +60,11 @@ A line looks like this:
 {"username":"Knox Scanner","content":"\ud83d\udce1 horde | Muldraugh | day 12, 14:00 | A horde of about 45 zombies is closing in on a survivor.","kind":"horde","place":"Muldraugh","day":12,"hour":14,"text":"A horde of about 45 zombies is closing in on a survivor."}
 ```
 
-`username` and `content` make the line a ready Discord webhook message. `kind`, `place`, `day`, `hour` and `text` are for every other tool. Personal events include the in-game minute and, when enabled in Mod Options, the survivor’s character name in both the text and a `character` field. Loot reports give the exact count followed by the quoted item name, including custom labels. Named multiplayer trip and ignition lines append the game’s vehicle ID, for example `[vehicle 43]`. The JSON record also includes `vehicle_id`. The ID applies within the current server session. World events remain anonymous. Each client writes its own journal. To pool reports, point each player’s companion at the same Discord channel. Vehicle changes and equipment damage between samples can go unseen.
+`username` and `content` make the line a ready Discord webhook message. `kind`, `place`, `day`, `hour` and `text` are for every other tool. Personal events include the in-game minute and, when enabled in Mod Options, the survivor’s character name in both the text and a `character` field. Loot reports give the exact count followed by the quoted item name, including custom labels. Named multiplayer trip and ignition lines append the game’s vehicle ID, for example `[vehicle 43]`. The JSON record also includes `vehicle_id`. The ID applies within the current server session. World events remain anonymous. Vehicle changes and equipment damage between samples can go unseen.
 
-## Post the feed to Discord
+## Single player and personal journals
 
-Create a webhook in the channel: Edit Channel, Integrations, Webhooks, New Webhook, Copy Webhook URL. Run one of these scripts, paste the URL at its private prompt, and leave it running while you play.
+Single player writes to `Zomboid/Lua/KnoxScanner.txt`. A multiplayer host can select the same personal-journal mode by turning off **Server Journal**. To forward a personal journal, run one of these scripts on that player’s computer and paste the webhook URL at the private prompt.
 
 - macOS and Linux: `companion/to-discord.sh`
 - Windows: `companion\to-discord.ps1`
@@ -68,7 +81,7 @@ The mod cannot post by itself, because game Lua has no network access.
 
 ## Add and remove
 
-The runtime is `KnoxScanner/`. It runs on the client and reports the local player only. A multiplayer server must list `KnoxScanner` so its players load it. The server does nothing with it and the mod sends nothing over the network. It adds no items and saves nothing in the world. Removal leaves the feed file behind.
+The runtime is `KnoxScanner/`. It has no dependencies and adds no world items. Removal leaves the text journal and the companion’s saved delivery position on disk.
 
 ## Limits
 

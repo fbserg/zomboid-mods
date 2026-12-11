@@ -2,7 +2,7 @@ version=1
 id=3842315081
 title=Knox Scanner [B42] - Game Events for Discord, Bots and Overlays
 description=[h1]Somebody out there is keeping score.[/h1]
-description=Knox Scanner writes the big moments of your run to a small text file, one line the moment each happens. A one-line command posts those lines to a Discord channel. From there your friends can read along, and a bot, a stream overlay or your smart lights can react.
+description=Knox Scanner records the crew’s gameplay in one journal on the multiplayer host. One relay posts it to Discord for friends, bots, stream overlays or Knox Country Radio. Players join normally after the host enables the mod.
 description=
 description=[h2]What it reports[/h2]
 description=[list]
@@ -24,8 +24,9 @@ description=Every event has its own tick box under [b]Options, Mods, Knox Scanne
 description=
 description=[h2]Send it to Discord[/h2]
 description=In Discord, open Edit Channel, then Integrations and Webhooks. Create a webhook and copy its URL.
-description=Download the [url=https://github.com/fbserg/zomboid-mods/tree/main/mods/knox-scanner/companion]Knox Scanner relay for your system[/url]. In its download folder, run [code]bash to-discord.sh[/code] on Mac or Linux, or [code].\to-discord.ps1[/code] in Windows PowerShell.
-description=Paste the webhook URL at the hidden prompt. Leave the relay open while you play. It posts new reports in order and waits when Discord rate-limits the channel.
+description=On the Windows game host, download [url=https://raw.githubusercontent.com/fbserg/zomboid-mods/main/mods/knox-scanner/companion/to-discord.ps1]to-discord.ps1[/url]. Run [code]powershell -NoProfile -ExecutionPolicy Bypass -File .\to-discord.ps1 -ServerJournal[/code]. For a custom game cache, add [code]-CacheDir PATH[/code].
+description=On a Mac or Linux game host, download [url=https://raw.githubusercontent.com/fbserg/zomboid-mods/main/mods/knox-scanner/companion/host-relay.py]host-relay.py[/url]. Run [code]python3 host-relay.py[/code]. For a custom game cache, add [code]--cachedir PATH[/code].
+description=Paste the webhook URL at the hidden prompt. Leave the relay open. It resumes from the last acknowledged report after a restart. The server writes the journal under Zomboid/Lua/KnoxScannerServer.txt.
 description=
 description=[h2]Other things to plug it into[/h2]
 description=[list]
@@ -37,11 +38,11 @@ description=[*][b]AI narration.[/b] Feed the lines to a language model and a voi
 description=[/list]
 description=Each line is JSON. It carries a ready Discord message and plain fields for everything else:
 description=[code]{"username":"Knox Scanner","content":"\ud83d\udce1 horde | Muldraugh | day 12, 14:00 | A horde of about 45 zombies is closing in on a survivor.","kind":"horde","place":"Muldraugh","day":12,"hour":14,"text":"A horde of about 45 zombies is closing in on a survivor."}[/code]
-description=The file is Zomboid/Lua/KnoxScanner.txt in your user folder. Character names are optional.
+description=Enable survivor names in Mod Options to credit your character. World events stay anonymous.
 description=
 description=[h2]Setup and multiplayer[/h2]
 description=For Project Zomboid [b]Build 42.22[/b]. No required mods. In single player, enable it and go.
-description=In multiplayer the mod runs on each player's own game and reports that player to that player's own file. The server only has to list it so players load it. It sends nothing over the network.
+description=The multiplayer host enables Server Journal by default. Each player’s mod sends its observations automatically. For solo play, or when a server turns off Server Journal, the journal is Zomboid/Lua/KnoxScanner.txt on the player’s computer. The source link includes personal relay scripts for that setup.
 description=[b]Workshop ID: 3842315081[/b]
 description=[b]Mod ID: KnoxScanner[/b]
 description=[code]WorkshopItems=3842315081
@@ -54,7 +55,7 @@ description=[*]One poll per game minute. Renames and skill milestones use game c
 description=[*]Town borders are rough rectangles. Outside them the place reads "the countryside".
 description=[*]The first game minute of a character records a baseline and reports nothing.
 description=[*]Tested with two clients on a dedicated server, including renamed items, injury recovery, kill milestones and reconnect. Trips, short fights, breakage, skill milestones, storms and landmarks have logic tests. The helicopter check reads the game's own schedule. Nobody has confirmed that a multiplayer client receives that schedule.
-description=[*]Every player's game reports the same helicopter, storm and blackout, so a shared channel sees repeats.
+description=[*]Players can witness the same helicopter, storm or blackout. Consumers can combine matching world reports.
 description=[*]Safe to add or remove. No items, no world data. Removal leaves the text file behind.
 description=[/list]
 description=The first gallery image is an illustration. The gameplay image uses a disposable test world: the horde was placed for the picture, and the note above the survivor is the mod's real one. The options image shows F9 bound to the request key. The key is unbound by default.
