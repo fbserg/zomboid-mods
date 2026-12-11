@@ -23,16 +23,9 @@ description=[/list]
 description=Every event has its own tick box under [b]Options, Mods, Knox Scanner[/b], next to a master switch. A short note above your character confirms each line, and that has a tick box too.
 description=
 description=[h2]Send it to Discord[/h2]
-description=The game cannot reach the internet from a mod, so one small command runs outside it.
-description=[olist]
-description=[*]In Discord: Edit Channel, Integrations, Webhooks, New Webhook, Copy Webhook URL.
-description=[*]Paste the URL over WEBHOOK_URL in the command for your system.
-description=[*]Leave it running in a terminal while you play.
-description=[/olist]
-description=Mac and Linux:
-description=[code]tail -n 0 -F ~/Zomboid/Lua/KnoxScanner.txt | while IFS= read -r line; do curl -s -H 'Content-Type: application/json' -d "$line" 'WEBHOOK_URL'; done[/code]
-description=Windows PowerShell:
-description=[code]Get-Content "$env:USERPROFILE\Zomboid\Lua\KnoxScanner.txt" -Wait -Tail 0 | % { Invoke-RestMethod -Uri 'WEBHOOK_URL' -Method Post -ContentType 'application/json; charset=utf-8' -Body $_ }[/code]
+description=In Discord, open Edit Channel, then Integrations and Webhooks. Create a webhook and copy its URL.
+description=Download the [url=https://github.com/fbserg/zomboid-mods/tree/main/mods/knox-scanner/companion]Knox Scanner relay for your system[/url]. In its download folder, run [code]bash to-discord.sh[/code] on Mac or Linux, or [code].\to-discord.ps1[/code] in Windows PowerShell.
+description=Paste the webhook URL at the hidden prompt. Leave the relay open while you play. It posts new reports in order and waits when Discord rate-limits the channel.
 description=
 description=[h2]Other things to plug it into[/h2]
 description=[list]
