@@ -6,6 +6,23 @@ Events.OnServerStarted.Add(function()
     print("PZ_TEST_SERVER_UP")
 end)
 
+-- Three back-to-back appends on the same server thread and disk as the live journal.
+local function measureBurst()
+    local samples = {}
+    for i = 1, 31 do
+        local start = getTimestampMs()
+        for _, name in ipairs({"Alice", "Beth", "Alice"}) do
+            KnoxScanner.writeReport("KnoxScannerServerPerf.txt", players[name], "request",
+                "A survivor is asking for a broadcast.", name == "Alice", nil)
+        end
+        samples[i] = getTimestampMs() - start
+    end
+    table.sort(samples)
+    local p95 = samples[math.ceil(#samples * 0.95)]
+    assert(p95 <= 6, "Three host appends exceeded 6 ms at p95: " .. p95)
+    print("PZ_TEST_PASS host journal three_append_p95_ms=" .. p95 .. " budget_ms=6 samples=" .. #samples)
+end
+
 local function checkJournal()
     local reader = assert(getFileReader("KnoxScannerServer.txt", false), "Missing host journal")
     local named, anonymous = 0, 0
@@ -41,6 +58,7 @@ Events.OnClientCommand.Add(function(module, command, player)
         if not (recorded.Alice and recorded.Beth) then return end
         checkJournal()
         if round == PZ_TEST_ROUNDS then
+            measureBurst()
             for _, p in pairs(players) do sendServerCommand(p, "JournalProbe", "finish", {}) end
             print("PZ_TEST_SERVER_PASS both players in host journal after " .. round .. " rounds")
         else
