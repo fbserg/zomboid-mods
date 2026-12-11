@@ -132,7 +132,7 @@ local function scenario(args)
             end
             assert(S.requestKey.type == 'keybind' and S.requestKey:getValue() == 0, 'Request key must start unbound')
             local info = assert(getModInfoByID('KnoxScanner'), 'Mod panel metadata missing')
-            assert(info:getModVersion() == '0.4.0' and info:getPosterCount() == 3, 'Wrong mod panel version or posters')
+            assert(info:getModVersion() == '0.4.1' and info:getPosterCount() == 3, 'Wrong mod panel version or posters')
             assert(getTexture(info:getIcon()), 'Mod icon does not load')
             for i = 0, info:getPosterCount() - 1 do assert(getTexture(info:getPoster(i)), 'Mod poster does not load') end
             assert(getText('IGUI_KnoxScanner_town') == 'Towns' and getText('IGUI_KnoxScanner_sent', 'town') == 'Scanner: town', 'Translations did not load')
