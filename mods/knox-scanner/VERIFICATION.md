@@ -1,5 +1,15 @@
 # Release verification
 
+## 0.3.0 daily crew reports
+
+Workshop item 3842315081 now reports mapped farm visits, confirmed loot pickups, inspected animal carcasses, observed hutch openings and a shared day marker. Build 42.22.2 counts each world day from 07:00 in-game. A hutch report confirms an open door. A carcass report names what the player examined. Neither records an escape, a killer or a wound.
+
+The sublet suite passed 19 tests. Two clients on a disposable server used the multiplayer pickup menu to take separately named rolls of duct tape placed by the server. Each client wrote its own item name after the destination inventory contained the matching item ID. Both clients emitted an anonymous day marker when the fixture set the previous day one day behind the game clock, then completed the reconnect, death and performance scenarios. Farm visits and the animal reports have portable coverage. The test did not simulate a whole day of farm activity.
+
+All nine files in the Steam download matched the source. The downloaded game clients passed the pickup, day marker, death and reconnect checks. The first post-publication run measured a 0.096 ms p95 scan for 45 zombies, above its 0.0675 ms budget. The repeat used the same download and budgets and measured 0.020 ms. The public listing text, title, owner, visibility and preview matched the source.
+
+[Source qualification](../../docs/evidence/knox-scanner-0.3.0/qualification.json) · [Downloaded runtime](../../docs/evidence/knox-scanner-0.3.0/steam-download.json) · [Downloaded performance](../../docs/evidence/knox-scanner-0.3.0/performance.json)
+
 ## 0.2.0 automatic crew log
 
 Published on December 8, 2026 to the existing Workshop item 3842315081. All nine files downloaded from Steam matched the source. Public listing copy, ownership, visibility and the existing gallery were checked against Steam.

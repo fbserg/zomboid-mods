@@ -1,0 +1,11 @@
+{
+  "id": "20261211T032630-67471660fc1d",
+  "suite": "scanner-release",
+  "executor": "SERGBOOK.local",
+  "source_commit": "528685621f77c1ea8df773bb9205dc931d218258",
+  "commit": "0f95390aaf3612771ec34c907ba5c09370f07173",
+  "tree": "5fac7e3f23eaa74897048d4135b16a0555cf4d93",
+  "outcome": "passed",
+  "cleanup": true,
+  "seconds": 175.74
+}
