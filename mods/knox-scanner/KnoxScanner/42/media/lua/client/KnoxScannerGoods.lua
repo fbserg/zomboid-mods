@@ -1,6 +1,11 @@
 require "KnoxScanner"
 local S = KnoxScanner
 
+local function hasEntries(t)
+    for _ in pairs(t) do return true end
+    return false
+end
+
 local function enabled(player, kind)
     return S.state and player == getSpecificPlayer(0) and not player:isDead() and S.on("enabled") and S.on(kind)
 end
@@ -34,7 +39,7 @@ function S.pollGoods()
             pending[key] = nil
         end
     end
-    if not next(pending) then S.state.goodsPending = nil end
+    if not hasEntries(pending) then S.state.goodsPending = nil end
 end
 
 local function confirm(key, player, kind, check)
@@ -72,7 +77,7 @@ local function watchStash(player, entries, dest, square, adjacent)
             end
         else
             findOnFloor(square, entries, found)
-            if adjacent and square and next(entries) then
+            if adjacent and square and hasEntries(entries) then
                 for dx=-1,1 do
                     for dy=-1,1 do
                         if dx ~= 0 or dy ~= 0 then
@@ -86,7 +91,7 @@ local function watchStash(player, entries, dest, square, adjacent)
             local text = label and " put " .. names(found) .. " in " .. label or " dropped " .. names(found) .. " on the ground"
             S.emit("stash", "A survivor" .. text .. ".")
         end
-        return not next(entries)
+        return not hasEntries(entries)
     end
     confirm(entries, player, "stash", check)
 end
@@ -128,7 +133,7 @@ local function install()
                     action.knoxStashIDs[id] = nil
                 end
             end
-            if next(ids) then
+            if hasEntries(ids) then
                 if action.destContainer:getType() == "floor" then
                     watchStash(action.character, ids, nil, action.character:getCurrentSquare(), true)
                 else
@@ -224,7 +229,7 @@ local function install()
                 for j = 0, possible:size() - 1 do expected[possible:get(j):getFullName()] = true end
             end
         end
-        if not next(expected) then return result end
+        if not hasEntries(expected) then return result end
         local inv = action.character:getInventory()
         local function collect(products)
             local items = inv:getItems()
