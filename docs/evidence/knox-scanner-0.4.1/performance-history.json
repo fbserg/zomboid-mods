@@ -1,0 +1,72 @@
+{
+  "initial-gameplay": {
+    "id": "20261211T051300-0b7bab949bab",
+    "suite": "scanner-qualified-mp",
+    "executor": "SERGBOOK.local",
+    "source_commit": "0b18d683986af983d5f33a9fa7f8b4623f296cea",
+    "commit": "e0633d5c4c91eed4248d538246a6ff77ce7617cf",
+    "tree": "dba6b08a6807d535131d73d7d46248dae38eeccb",
+    "outcome": "failed",
+    "cleanup": true,
+    "seconds": 138.857,
+    "failed_measurement": {
+      "zombies": 45,
+      "scan_p95_ms": 0.082,
+      "budget_ms": 0.0675
+    }
+  },
+  "first-retry-performance": {
+    "clock_resolution_ms": 1,
+    "samples": 31,
+    "polls_per_sample": 2000,
+    "switched_off_poll_p95_ms": 0.002,
+    "switched_off_budget_ms": 0.005,
+    "quiet_poll_p50_ms": 0.0145,
+    "quiet_poll_p95_ms": 0.019,
+    "quiet_poll_budget_ms": 0.05,
+    "cooldown_poll_beside_horde_p95_ms": 0.058,
+    "zombies_in_scan": 45,
+    "zombie_scan_p95_ms": 0.066,
+    "zombie_scan_budget_ms_per_zombie": 0.0015,
+    "line_write_p95_ms": 0.125,
+    "line_write_budget_ms": 2,
+    "retained_jvm_kib_after_20000_polls": 594.62,
+    "retained_budget_kib": 16384,
+    "polls_per_real_second_at_default_day_length": 0.4,
+    "per_frame_hooks": 0,
+    "network_messages": 0,
+    "negative_controls": 1
+  },
+  "repeat-gameplay": {
+    "id": "20261211T052822-3d2f0c7413b4",
+    "suite": "scanner-qualified-mp",
+    "executor": "SERGBOOK.local",
+    "source_commit": "5a2d684cf9fa021d3c53d7c695866ebea5891221",
+    "commit": "4101d3054f83846744d70f7e6e3c6becf3661d91",
+    "tree": "0b64e51714c73c4b15ffdda19d854f256966e53b",
+    "outcome": "failed",
+    "cleanup": true,
+    "seconds": 147.533,
+    "failed_measurement": {
+      "zombies": 45,
+      "scan_p95_ms": 0.068,
+      "budget_ms": 0.0675
+    }
+  },
+  "first-download-gameplay": {
+    "id": "20261211T053852-c1f0ebcf2831",
+    "suite": "scanner-release",
+    "executor": "SERGBOOK.local",
+    "source_commit": "5a2d684cf9fa021d3c53d7c695866ebea5891221",
+    "commit": "e5d97f80716813050a675c3c2d91403021076962",
+    "tree": "0b64e51714c73c4b15ffdda19d854f256966e53b",
+    "outcome": "failed",
+    "cleanup": true,
+    "seconds": 189.053,
+    "failed_measurement": {
+      "zombies": 45,
+      "scan_p95_ms": 0.07,
+      "budget_ms": 0.0675
+    }
+  }
+}

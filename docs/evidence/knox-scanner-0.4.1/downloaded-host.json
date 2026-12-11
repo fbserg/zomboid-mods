@@ -1,0 +1,22 @@
+{
+  "id": "20261211T053427-680cee98d07b",
+  "suite": "scanner-host-release",
+  "executor": "SERGBOOK.local",
+  "source_commit": "5a2d684cf9fa021d3c53d7c695866ebea5891221",
+  "commit": "598cf778baa2b33d32e410e8d9b328f71329bff2",
+  "tree": "0b64e51714c73c4b15ffdda19d854f256966e53b",
+  "outcome": "passed",
+  "cleanup": true,
+  "seconds": 263.532,
+  "rows": 120,
+  "distinct_kinds": 30,
+  "named_rows": 104,
+  "ambient_rows": 16,
+  "clients": 2,
+  "rounds": 2,
+  "fresh_reconnect": true,
+  "personal_settings_enabled": false,
+  "three_append_p95_ms": 2,
+  "three_append_budget_ms": 6,
+  "utf8_pickup_lines": 4
+}

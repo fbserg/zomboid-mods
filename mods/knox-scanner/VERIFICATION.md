@@ -1,5 +1,17 @@
 # Release verification
 
+## 0.4.1 host coverage
+
+Published [Workshop item 3842315081](https://steamcommunity.com/sharedfiles/filedetails/?id=3842315081) from commit `5a2d684`. Steam returned the expected owner, app, visibility, title, description, preview and gallery order. The three gallery image files and all 14 downloaded runtime files matched the release.
+
+Two Build 42.22.2 clients used the downloaded mod on a disposable dedicated server with every personal control off. Each client produced all 30 supported event kinds in two rounds, including a fresh reconnect. The host wrote 120 rows. It credited character actions in 104 rows and left the 16 weather, power, helicopter and day-marker rows anonymous. Neither client wrote a personal journal. Three consecutive host writes took 2 ms at p95 against a 6 ms budget.
+
+The host test exercised 14 observations via game state and callbacks and routed representative reports for the other 16 kinds. A separate multiplayer run exercised actual item pickups, drops, eating, crafting, driving and reconnect with the server journal switched off. A loopback HTTP receiver accepted all 120 host rows in order from the companion. The radio parsed every row and credited each character with two `Café @everyone` pickups. The Unicode assertion also checked the bytes in the host file independently of Lua source decoding.
+
+The 45-zombie scan has a 0.0675 ms p95 budget. Three source runs measured 0.082, 0.066 and 0.068 ms. Two Steam-download runs measured 0.070 and 0.030 ms. The runtime and budget were identical across those runs. The full qualifying source report predates the fixture-only Unicode assertion. The final source and downloaded host receipts cover that assertion.
+
+[Source qualification](../../docs/evidence/knox-scanner-0.4.1/qualification.json) · [Final source host receipt](../../docs/evidence/knox-scanner-0.4.1/final-source-host.json) · [Steam host receipt](../../docs/evidence/knox-scanner-0.4.1/downloaded-host.json) · [Steam gameplay receipt](../../docs/evidence/knox-scanner-0.4.1/downloaded-gameplay.json) · [Performance history](../../docs/evidence/knox-scanner-0.4.1/performance-history.json) · [Downloaded performance](../../docs/evidence/knox-scanner-0.4.1/performance.json)
+
 ## 0.4.0 shared multiplayer journal
 
 Published commit `4964397` to [Workshop item 3842315081](https://steamcommunity.com/sharedfiles/filedetails/?id=3842315081). The public title, description, owner, visibility and preview matched the release. All three saved gallery images matched their public CDN copies. The Steam download identified itself as 0.4.0 and all 14 files matched `workshop/runtime-sha256.json`.

@@ -1,0 +1,102 @@
+{
+  "mod": "knox-scanner",
+  "build": "42.22.2",
+  "game_jar_sha256": "3c4a7c5f149d784758c6fb5f8fa85f3a21d572e38bc081400e89035f8120d287",
+  "support_limits": {
+    "scope": "Server Journal defaults on in multiplayer. Clients send all supported observations to the server, which credits player actions by character name regardless of personal settings. A single-player game or an explicit multiplayer opt-out uses local journals. No world objects or mod data are saved.",
+    "events": "Two real clients exercise local loot, stash, food, craft, outfit changes and the existing health, death, location, daily and horde events. Movement callback checks inject the native fence and fall states into the real client. They do not physically vault a mapped fence. The manual ignition check uses a real replicated van and the normal ignition action. Craft and meal reports describe only the quantities their client can confirm. Continuous thirst, hunger and bleeding ticks are excluded.",
+    "multiplayer": "Two real clients in a disposable dedicated server, with a fresh client reconnect. Separate runs cover the default host journal and explicit server opt-out. Receipt of the helicopter schedule and weather-period start on a live server is unverified.",
+    "performance": "The multiplayer suite returns the performance artifact, for the client observation path. The host suite separately measures journal appends. 31 samples of 2,000 polls from a 1 ms clock. Budgets: switched-off poll 0.005 ms, quiet poll 0.05 ms, zombie scan 0.0015 ms per listed zombie, line write 2 ms, 16 MiB whole-JVM growth after 20,000 polls. The scan ran against 45 real zombies, not a city-sized list. Hidden clients, so no frame-rate claim. The mod has no per-frame hook. The idle and quiet paths include the inventory-update confirmation callback.",
+    "compatibility": "Vanilla Build 42.22.2, no dependencies. The feed format beyond Discord webhooks and the shipped scripts is unverified against third-party tools."
+  },
+  "mode": "release",
+  "source_fingerprint": "1fc02e2ecdb8410928c39daeee26a8cbd59e589588eb7ee15505fc317048e0f4",
+  "gates": {
+    "portable": {
+      "id": "20261211T051821-16f3844a48ca",
+      "suite": "knox-scanner",
+      "executor": "sublet",
+      "source_commit": "0b18d683986af983d5f33a9fa7f8b4623f296cea",
+      "commit": "ad479f26aadc27d5c780db0bb9058adc9cbd110d",
+      "tree": "dba6b08a6807d535131d73d7d46248dae38eeccb",
+      "outcome": "passed",
+      "cleanup": true,
+      "seconds": 11.487
+    },
+    "static": {
+      "id": "20261211T051836-f937466f91d0",
+      "suite": "scanner-static",
+      "executor": "SERGBOOK.local",
+      "source_commit": "0b18d683986af983d5f33a9fa7f8b4623f296cea",
+      "commit": "b52ecd71ad084f2608fdbd53c298171c5f01c093",
+      "tree": "dba6b08a6807d535131d73d7d46248dae38eeccb",
+      "outcome": "passed",
+      "cleanup": true,
+      "seconds": 29.517
+    },
+    "native": {
+      "id": "20261211T051908-8236d46ce739",
+      "suite": "scanner-engine",
+      "executor": "SERGBOOK.local",
+      "source_commit": "0b18d683986af983d5f33a9fa7f8b4623f296cea",
+      "commit": "150710b8f21fbb3dc652221dff7b43fa261d1c29",
+      "tree": "dba6b08a6807d535131d73d7d46248dae38eeccb",
+      "outcome": "passed",
+      "cleanup": true,
+      "seconds": 62.73
+    },
+    "multiplayer": {
+      "id": "20261211T052012-5a67d9f48aec",
+      "suite": "scanner-qualified-mp",
+      "executor": "SERGBOOK.local",
+      "source_commit": "0b18d683986af983d5f33a9fa7f8b4623f296cea",
+      "commit": "f1d7aab815f2e38993e3db0bdd3c41bdd8b37c9f",
+      "tree": "dba6b08a6807d535131d73d7d46248dae38eeccb",
+      "outcome": "passed",
+      "cleanup": true,
+      "seconds": 206.066
+    },
+    "persistence": {
+      "id": "20261211T051908-8236d46ce739",
+      "suite": "scanner-engine",
+      "executor": "SERGBOOK.local",
+      "source_commit": "0b18d683986af983d5f33a9fa7f8b4623f296cea",
+      "commit": "150710b8f21fbb3dc652221dff7b43fa261d1c29",
+      "tree": "dba6b08a6807d535131d73d7d46248dae38eeccb",
+      "outcome": "passed",
+      "cleanup": true,
+      "seconds": 62.73
+    },
+    "performance": {
+      "id": "20261211T052012-5a67d9f48aec",
+      "suite": "scanner-qualified-mp",
+      "executor": "SERGBOOK.local",
+      "source_commit": "0b18d683986af983d5f33a9fa7f8b4623f296cea",
+      "commit": "f1d7aab815f2e38993e3db0bdd3c41bdd8b37c9f",
+      "tree": "dba6b08a6807d535131d73d7d46248dae38eeccb",
+      "outcome": "passed",
+      "cleanup": true,
+      "seconds": 206.066
+    },
+    "host_journal": {
+      "id": "20261211T052339-d3c0fc8b374a",
+      "suite": "scanner-host",
+      "executor": "SERGBOOK.local",
+      "source_commit": "0b18d683986af983d5f33a9fa7f8b4623f296cea",
+      "commit": "4a4f9032acb657b9d508117613d696a8a47a70a3",
+      "tree": "dba6b08a6807d535131d73d7d46248dae38eeccb",
+      "outcome": "passed",
+      "cleanup": true,
+      "seconds": 189.396
+    },
+    "visual": {
+      "outcome": "reviewed",
+      "evidence": "workshop/visual-review.json"
+    },
+    "package": {
+      "outcome": "passed",
+      "sha256": "e4de50551ad84f6b0c70aa33497f3b2104a88cee7f677faff229fa2de4488bd1"
+    }
+  },
+  "outcome": "passed"
+}
