@@ -244,6 +244,11 @@ def main() -> None:
                 print('PZ_TEST_RECONNECT launched fresh Beth process',flush=True)
             wait_for(['PZ_TEST_CLIENT_PASS Alice', 'PZ_TEST_CLIENT_PASS Beth', 'PZ_TEST_SERVER_PASS'] + [f'PZ_TEST_HIDDEN_WINDOW_PASS pid={p.pid}' for p in clients] + (['PZ_TEST_PHOTOS_PASS'] if args.photos else []), 480)
             print('PZ_TEST_OS_HIDDEN_PASS two client PIDs never on-screen or foreground during monitored run',flush=True)
+            if args.mp_fixture == 'server-journal':
+                rows = [json.loads(line) for line in (root/'server/Lua/KnoxScannerServer.txt').read_text(encoding='utf-8').splitlines()]
+                pickups = [row['content'] for row in rows if row['kind'] == 'loot']
+                assert len(pickups) == len(clients) * args.rounds and all('1 x "Café @everyone"' in line for line in pickups), 'Host journal changed a Unicode item label'
+                print('PZ_TEST_UNICODE_PASS Unicode labels survived the server journal', flush=True)
             if args.photos:
                 output = mod / 'workshop/screenshots'
                 output.mkdir(parents=True, exist_ok=True)

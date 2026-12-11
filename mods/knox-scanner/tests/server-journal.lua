@@ -52,7 +52,7 @@ local function checkBatch(name)
         end
         assert(line:find('"allowed_mentions":{"parse":[]}', 1, true), "Unsafe mentions")
         if kind == "loot" then
-            assert(line:find(S.quoted((actor or "A survivor") .. ' picked up 1 x "Café @everyone".'), 1, true),
+            assert(line:find(S.quoted((actor or "A survivor") .. ' picked up 1 x "Caf' .. string.char(233) .. ' @everyone".'), 1, true),
                 "Custom label changed in transit")
         end
         count = count + 1
