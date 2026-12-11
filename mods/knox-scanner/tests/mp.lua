@@ -32,13 +32,15 @@ Events.OnClientCommand.Add(function(module, command, player)
         local vehicle = assert(addVehicleDebug("Base.Van", IsoDirections.N, nil, square), "Van spawn failed")
         sendServerCommand(player, 'ScannerProbe', 'car', {id=vehicle:getId()})
     elseif command == 'goods' then
-        player:getStats():set(CharacterStat.HUNGER, 0.8)
-        syncPlayerStats(player, SyncPlayerStatsPacket.getBitMaskForStat(CharacterStat.HUNGER))
-        for _, kind in ipairs({'Base.Apple', 'Base.Sheet'}) do
-            local item = assert(instanceItem(kind), kind)
-            item:setName(name .. " probe " .. kind)
-            player:getCurrentSquare():AddWorldInventoryItem(item, 0.5, 0.5, 0)
+        local square = player:getCurrentSquare()
+        local args = {x=square:getX(), y=square:getY(), z=square:getZ()}
+        for _, kind in ipairs({'Apple', 'Sheet'}) do
+            local item = assert(instanceItem('Base.' .. kind), kind)
+            assert(square:AddWorldInventoryItem(item, 0.5, 0.5, 0))
+            args[kind] = item:getID()
         end
+        sendServerCommand(player, 'ScannerProbe', 'goodsIds', args)
+        print('PZ_TEST_GOODS supplied ' .. name .. ' apple=' .. args.Apple .. ' sheet=' .. args.Sheet)
     elseif command == 'horde' then
         -- Both clients must finish their quiet checks before any zombie exists.
         wanted[name] = true

@@ -16,7 +16,7 @@ Events.OnConnected.Add(function()
 end)
 Events.OnConnectFailed.Add(function(message) print('PZ_TEST_FAIL connect ' .. role .. ' ' .. tostring(message)) end)
 
-local S, testVehicleId
+local S, testVehicleId, goodsIds
 local ticks, sent, done = 0, false, false
 local queue, notes, startLines, beforeHorde = {}, 0, 0, 0
 local MARK = '{"username":"Knox Scanner","content":"\\ud83d\\udce1 '
@@ -234,12 +234,14 @@ local function scenario(args)
         run(function() sendClientCommand(p, 'ScannerProbe', 'goods', {}) end)
         local floorApple, floorSheet
         wait('server placed apple and sheet', 1200, function()
-            local objects = p:getCurrentSquare():getWorldObjects()
+            if not goodsIds then return false end
+            local square = getCell():getGridSquare(goodsIds.x, goodsIds.y, goodsIds.z)
+            local objects = square:getWorldObjects()
             for i=0,objects:size()-1 do
                 local object = objects:get(i)
-                local name = object:getItem():getName()
-                if name == role .. ' probe Base.Apple' then floorApple = object end
-                if name == role .. ' probe Base.Sheet' then floorSheet = object end
+                local id = object:getItem():getID()
+                if id == goodsIds.Apple then floorApple = object end
+                if id == goodsIds.Sheet then floorSheet = object end
             end
             return floorApple and floorSheet
         end)
@@ -249,16 +251,13 @@ local function scenario(args)
             ISWorldObjectContextMenu.onGrabWItem({}, floorSheet, 0)
         end)
         wait('picked up apple and sheet', 1200, function()
-            local items = inv:getItems()
-            for i=0,items:size()-1 do
-                local item = items:get(i)
-                if item:getName() == role .. ' probe Base.Apple' then apple = item end
-                if item:getName() == role .. ' probe Base.Sheet' then sheet = item end
-            end
+            apple = inv:getItemWithID(goodsIds.Apple)
+            sheet = inv:getItemWithID(goodsIds.Sheet)
             return apple and sheet
         end)
         run(function()
             beforeGoods = #feed()
+            p:getStats():set(CharacterStat.HUNGER, 0.8)
             initialHunger = apple:getHungChange()
             assert(apple:isFresh() and initialHunger < 0, 'Server apple must start fresh and whole')
             ISTimedActionQueue.add(ISEatFoodAction:new(p, apple, 0.25))
@@ -463,6 +462,7 @@ Events.OnServerCommand.Add(function(module, command, args)
     if module ~= 'ScannerProbe' then return end
     local p = getSpecificPlayer(0)
     if command == 'reset' then ticks = 0; sent = false; done = false; queue = {}; notes = 0; startLines = #feed() end
+    if command == 'goodsIds' then goodsIds = args end
     if command == 'car' then testVehicleId = args.id end
     if command == 'go' then scenario(args) end
     if command == 'die' then
