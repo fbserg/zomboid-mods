@@ -151,7 +151,7 @@ local function scenario(args)
             expectLine('daybreak', function() S.state.day = S.state.day - 1; S.poll() end, 'new world day')
             sendClientCommand(p, 'ScannerProbe', 'loot', {})
         end)
-        local floorItem
+        local floorItem, pickup, itemId, pickupTicks
         wait('server placed duct tape', 1000, function()
             local list = p:getCurrentSquare():getWorldObjects()
             for i=0,list:size()-1 do
@@ -160,9 +160,18 @@ local function scenario(args)
             end
         end)
         run(function()
-            ISTimedActionQueue.add(ISGrabItemAction:new(p, floorItem, 20))
+            itemId = floorItem:getItem():getID()
+            pickup = ISGrabItemAction:new(p, floorItem, 20)
+            pickupTicks = 0
+            print('PZ_TEST_PICKUP starting ' .. role .. ' id=' .. itemId .. ' valid=' .. tostring(pickup:isValid()))
+            ISTimedActionQueue.add(pickup)
         end)
         wait('confirmed local loot pickup', 1400, function()
+            pickupTicks = pickupTicks + 1
+            if pickupTicks == 120 or pickupTicks == 900 then
+                print('PZ_TEST_PICKUP ' .. role .. ' queued=' .. ISTimedActionQueue.getTimedActionQueue(p):indexOf(pickup)
+                    .. ' item=' .. tostring(p:getInventory():getItemWithID(itemId)) .. ' waiting=' .. tostring(pickup.started))
+            end
             local lines = feed()
             return #lines > 0 and lines[#lines]:find('"kind":"loot"', 1, true)
         end)
