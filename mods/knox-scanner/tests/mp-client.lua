@@ -151,7 +151,7 @@ local function scenario(args)
             expectLine('daybreak', function() S.state.day = S.state.day - 1; S.poll() end, 'new world day')
             sendClientCommand(p, 'ScannerProbe', 'loot', {})
         end)
-        local floorItem, pickup, itemId, pickupTicks
+        local floorItem, itemId, pickupTicks
         wait('server placed duct tape', 1000, function()
             local list = p:getCurrentSquare():getWorldObjects()
             for i=0,list:size()-1 do
@@ -161,16 +161,15 @@ local function scenario(args)
         end)
         run(function()
             itemId = floorItem:getItem():getID()
-            pickup = ISGrabItemAction:new(p, floorItem, 20)
+            getPlayerLoot(0):refreshBackpacks()
+            assert(floorItem:getItem():getContainer(), 'Floor loot panel failed to register duct tape')
             pickupTicks = 0
-            print('PZ_TEST_PICKUP starting ' .. role .. ' id=' .. itemId .. ' valid=' .. tostring(pickup:isValid()))
-            ISTimedActionQueue.add(pickup)
+            ISWorldObjectContextMenu.onGrabWItem({}, floorItem, 0)
         end)
         wait('confirmed local loot pickup', 1400, function()
             pickupTicks = pickupTicks + 1
             if pickupTicks == 120 or pickupTicks == 900 then
-                print('PZ_TEST_PICKUP ' .. role .. ' queued=' .. ISTimedActionQueue.getTimedActionQueue(p):indexOf(pickup)
-                    .. ' item=' .. tostring(p:getInventory():getItemWithID(itemId)) .. ' waiting=' .. tostring(pickup.started))
+                print('PZ_TEST_PICKUP ' .. role .. ' item=' .. tostring(p:getInventory():getItemWithID(itemId)))
             end
             local lines = feed()
             return #lines > 0 and lines[#lines]:find('"kind":"loot"', 1, true)
