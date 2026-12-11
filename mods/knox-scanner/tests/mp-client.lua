@@ -69,16 +69,21 @@ local function samples(fn, per)
     return { p50 = percentile(times, 0.5), p95 = percentile(times, 0.95) }
 end
 local function within(value, limit) return value <= limit end
+local function pollMinute()
+    S.poll()
+    S.pollGoods()
+end
+
 local function performanceQuiet()
     local before = #feed()
     assert(getCell():getZombieList():size() == 0, 'Quiet budget needs an empty world')
     local enabled = S.options:getOption('enabled')
-    for i = 1, 4000 do S.poll() end
+    for i = 1, 4000 do pollMinute() end
     enabled:setValue(false)
-    perf.idle = samples(S.poll, 2000)
+    perf.idle = samples(pollMinute, 2000)
     enabled:setValue(true)
     S.state.hordeAt = -S.HORDE_COOLDOWN_HOURS
-    perf.quiet = samples(S.poll, 2000)
+    perf.quiet = samples(pollMinute, 2000)
     local file, note = S.FILE, S.options:getOption('note')
     S.FILE = 'KnoxScannerPerf.txt'; note:setValue(false)
     perf.write = samples(function() S.emit('request', 'Performance probe line.') end, 8)
@@ -93,7 +98,7 @@ local function performanceQuiet()
     assert(not within(slow.p95, 0.05), 'Slow callback negative control escaped the poll budget')
     collectgarbage('collect')
     local heap = collectgarbage('count')
-    for i = 1, 20000 do S.poll() end
+    for i = 1, 20000 do pollMinute() end
     collectgarbage('collect')
     perf.retained = collectgarbage('count') - heap
     assert(perf.retained < 16384, 'Whole JVM retained more than 16 MiB after 20,000 polls: ' .. perf.retained .. ' KiB')
@@ -104,7 +109,7 @@ local function performanceHorde(p)
     local horde = S.zombiesNear(p)
     assert(horde >= S.HORDE_SIZE, 'Scan budget needs the real horde: ' .. horde)
     local scan = samples(function() S.zombiesNear(p) end, 500)
-    local cooling = samples(S.poll, 2000)
+    local cooling = samples(pollMinute, 2000)
     assert(within(scan.p95 / horde, 0.0015), 'Zombie scan over budget: ' .. scan.p95 .. ' ms for ' .. horde .. ' zombies')
     assert(#feed() == before, 'The horde performance probe wrote to the real feed')
     local report = string.format('{"clock_resolution_ms":1,"samples":31,"polls_per_sample":2000,"switched_off_poll_p95_ms":%.6f,"switched_off_budget_ms":0.005,"quiet_poll_p50_ms":%.6f,"quiet_poll_p95_ms":%.6f,"quiet_poll_budget_ms":0.05,"cooldown_poll_beside_horde_p95_ms":%.6f,"zombies_in_scan":%d,"zombie_scan_p95_ms":%.6f,"zombie_scan_budget_ms_per_zombie":0.0015,"line_write_p95_ms":%.5f,"line_write_budget_ms":2,"retained_jvm_kib_after_20000_polls":%.2f,"retained_budget_kib":16384,"polls_per_real_second_at_default_day_length":0.4,"per_frame_hooks":0,"network_messages":0,"negative_controls":1}',
@@ -184,6 +189,25 @@ local function scenario(args)
             expectLine('hurt', function() body:setOverallBodyHealth(40); S.poll() end)
             expectLine('recovery', function() body:RestoreToFullHealth(); body:setOverallBodyHealth(100); S.poll() end)
             option('names'):setValue(true)
+            local hat = instanceItem('Base.Hat_BaseballCap')
+            p:getInventory():AddItem(hat)
+            expectLine('clothing', function()
+                p:setWornItem(hat:getBodyLocation(), hat)
+                triggerEvent('OnClothingUpdated', p)
+            end, hat:getDisplayName())
+            expectSilence('repeat outfit sync', function() triggerEvent('OnClothingUpdated', p) end)
+            -- Use the actual state objects and local player's coordinates. This
+            -- exercises event payload handling, without simulating the animation.
+            local fence = ClimbOverFenceState.instance()
+            local x = p:getX()
+            expectLine('fence', function()
+                triggerEvent('OnAIStateChange', p, fence, nil)
+                p:setX(x + 1)
+                triggerEvent('OnAIStateChange', p, nil, fence)
+                p:setX(x)
+            end, 'climbed over a fence')
+            expectLine('fall', function() triggerEvent('OnAIStateChange', p, PlayerFallDownState.instance(), nil) end, 'fell to the ground')
+            expectLine('injury', function() triggerEvent('OnPlayerGetDamage', p, 'FALLDOWN', 1) end, 'damage in a fall')
             local bag = instanceItem('Base.Garbagebag')
             local label = 'szils dont touch'
             local okButton = {internal='OK',parent={entry={getText=function() return label end,getInternalText=function() return label end}}}
