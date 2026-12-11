@@ -251,6 +251,22 @@ class Scanner(unittest.TestCase):
         self.assertEqual(len(self.lines()), 1)
         self.assertIn('szils "dont touch"', self.lines()[0])
 
+    def test_pickup_quantity_and_item_label_are_unambiguous(self):
+        self.poll()
+        self.lua.execute('''opts.names = true
+            local dest={getItemWithID=function(_,id)
+                return {getDisplayName=function() return id==4 and '3 x "Butter"' or 'Butter' end}
+            end}
+            me.pending={}
+            for id=1,4 do me.pending[id]={dest=dest,action={}} end
+            KnoxScanner.state.pendingLoot=me.pending
+            KnoxScanner.poll()''')
+        facts = [json.loads(r)["text"] for r in self.g.written.values()]
+        self.assertCountEqual(facts, [
+            'Audrey Cook picked up 3 x "Butter".',
+            'Audrey Cook picked up 1 x ' + json.dumps('3 x "Butter"') + '.',
+        ])
+
     def test_fence_fall_and_injury_use_local_observations(self):
         self.lua.execute('''local function state(id) return {instance=function() return id end} end
             ClimbOverFenceState=state(1); ClimbOverWallState=state(2)

@@ -25,6 +25,14 @@ Each one has a tick box under Options, Mods, Knox Scanner, next to a master swit
 | `recovery` | Health reaches 70 after a reading below 50. |
 | `label` | Rename a bag, map or food using the usual inventory menu. Records the old and new names once the change succeeds. |
 | `skill` | Reach level five or ten in a skill. |
+| `stash` | Items reach an outside container or the ground. Records the destination and item names. |
+| `meal` | A completed food action changes the food’s remaining hunger value. Reports the portion of a full item and its observed condition. |
+| `craft` | Handcrafting yields inventory items. In MP, records new output IDs and selected ingredients the player consumed or depleted. |
+| `fence` | A fence or high-wall climb ends one tile over or on the original tile. |
+| `fall` | A local fall ends on a lower floor, or the player enters the fall-down state. |
+| `injury` | The game reports fall, vehicle or weapon impact damage. |
+| `engine` | A driver uses the start-engine action. Records the vehicle and fuel gauge when available. At the next poll, records a running engine if the same player is still at the wheel. |
+| `clothing` | Clothing enters or leaves a worn slot. Names each garment that changed. |
 | `farm` | You cross onto an area the map marks Farm or FarmLand. |
 | `loot` | A transfer from an external container or a floor pickup puts an item in your inventory or bag. |
 | `animal` | You inspect an animal carcass in the world, or the hutch door is open after your open-door action. The report cannot identify a killer, wound or escaped animal. |
@@ -39,7 +47,7 @@ A line looks like this:
 {"username":"Knox Scanner","content":"\ud83d\udce1 horde | Muldraugh | day 12, 14:00 | A horde of about 45 zombies is closing in on a survivor.","kind":"horde","place":"Muldraugh","day":12,"hour":14,"text":"A horde of about 45 zombies is closing in on a survivor."}
 ```
 
-`username` and `content` make the line a ready Discord webhook message. `kind`, `place`, `day`, `hour` and `text` are for every other tool. Personal events include the in-game minute and, when enabled in Mod Options, the survivor’s character name in both the text and a `character` field. World events remain anonymous. Each client writes its own journal. To pool reports, point each player’s companion at the same Discord channel. Vehicle changes and equipment damage between samples can go unseen.
+`username` and `content` make the line a ready Discord webhook message. `kind`, `place`, `day`, `hour` and `text` are for every other tool. Personal events include the in-game minute and, when enabled in Mod Options, the survivor’s character name in both the text and a `character` field. Loot reports give the exact count followed by the quoted item name, including custom labels. Named multiplayer trip and ignition lines append the game’s vehicle ID, for example `[vehicle 43]`. The JSON record also includes `vehicle_id`. The ID applies within the current server session. World events remain anonymous. Each client writes its own journal. To pool reports, point each player’s companion at the same Discord channel. Vehicle changes and equipment damage between samples can go unseen.
 
 ## Post the feed to Discord
 

@@ -143,7 +143,7 @@ local function confirmLoot(state)
         end
     end
     for _, name in ipairs(order) do
-        S.emit("loot", "A survivor picked up " .. (counts[name] > 1 and (counts[name] .. " x ") or "") .. name .. ".")
+        S.emit("loot", "A survivor picked up " .. counts[name] .. " x " .. quoted(name) .. ".")
     end
     if not waiting then state.pendingLoot = nil end
 end
