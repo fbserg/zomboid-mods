@@ -248,6 +248,10 @@ local function scenario(args)
         run(function()
             getPlayerLoot(0):refreshBackpacks()
             ISWorldObjectContextMenu.onGrabWItem({}, floorApple, 0)
+        end)
+        wait('picked up the apple', 1200, function() return inv:getItemWithID(goodsIds.Apple) ~= nil end)
+        run(function()
+            getPlayerLoot(0):refreshBackpacks()
             ISWorldObjectContextMenu.onGrabWItem({}, floorSheet, 0)
         end)
         wait('picked up apple and sheet', 1200, function()
@@ -323,11 +327,17 @@ local function scenario(args)
                 end
                 return #butter == 3
             end)
-            run(function()
-                firstButterLine = #feed()+1
-                getPlayerLoot(0):refreshBackpacks()
-                for _, object in ipairs(butter) do ISWorldObjectContextMenu.onGrabWItem({}, object, 0) end
-            end)
+            run(function() firstButterLine = #feed()+1 end)
+            for slot=1,3 do
+                local index = slot
+                local butterId
+                run(function()
+                    butterId = butter[index]:getItem():getID()
+                    getPlayerLoot(0):refreshBackpacks()
+                    ISWorldObjectContextMenu.onGrabWItem({}, butter[index], 0)
+                end)
+                wait('picked up butter ' .. index, 1200, function() return inv:getItemWithID(butterId) ~= nil end)
+            end
             wait('three credited butter pickups', 1800, function()
                 local counted, lines = 0, feed()
                 for i=firstButterLine,#lines do
