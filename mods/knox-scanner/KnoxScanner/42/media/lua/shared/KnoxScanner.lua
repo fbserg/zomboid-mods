@@ -124,7 +124,7 @@ local function confirmLoot(state)
     local pending = state.pendingLoot
     if not pending then return end
     if not S.on("loot") then state.pendingLoot = nil; return end
-    local counts, order = {}, {}
+    local counts, order, waiting = {}, {}, false
     for id, attempt in pairs(pending) do
         local item = attempt.dest:getItemWithID(id)
         if item then
@@ -134,13 +134,15 @@ local function confirmLoot(state)
             pending[id] = nil
         elseif not attempt.action.started then
             attempt.polls = (attempt.polls or 0) + 1
-            if attempt.polls >= 3 then pending[id] = nil end
+            if attempt.polls >= 3 then pending[id] = nil else waiting = true end
+        else
+            waiting = true
         end
     end
     for _, name in ipairs(order) do
         S.emit("loot", "A survivor picked up " .. (counts[name] > 1 and (counts[name] .. " x ") or "") .. name .. ".")
     end
-    if not next(pending) then state.pendingLoot = nil end
+    if not waiting then state.pendingLoot = nil end
 end
 
 -- Runs once a game minute. The first poll of a character records where things stand and
