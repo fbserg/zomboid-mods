@@ -1,5 +1,11 @@
 # Release verification
 
+## 0.4.0 shared multiplayer journal
+
+Published commit `4964397` to [Workshop item 3842315081](https://steamcommunity.com/sharedfiles/filedetails/?id=3842315081). The public title, description, owner, visibility and preview matched the release. All three saved gallery images matched their public CDN copies. The Steam download identified itself as 0.4.0 and all 14 files matched `workshop/runtime-sha256.json`.
+
+Before publication, two Build 42 clients produced four reports in the host journal across a reconnect, with named and anonymous reports and no personal journal on either client. Three consecutive host appends took 1 ms at p95. The final horde-scan optimization did not complete the performance qualification before native tests were stopped for the player's session. The downloaded build was verified by file hash only.
+
 ## 0.3.0 daily crew reports
 
 Workshop item 3842315081 now reports mapped farm visits, confirmed loot pickups, inspected animal carcasses, observed hutch openings and a shared day marker. Build 42.22.2 counts each world day from 07:00 in-game. A hutch report confirms an open door. A carcass report names what the player examined. Neither records an escape, a killer or a wound.
