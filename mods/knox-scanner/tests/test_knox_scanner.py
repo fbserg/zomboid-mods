@@ -42,8 +42,8 @@ function getGameTime() return {
     getHelicopterStartHour=function() return clock.heliStart end, getHelicopterEndHour=function() return clock.heliEnd end} end
 power = true
 zones = {size=function() return mapZone and 1 or 0 end,get=function() return {getType=function() return mapZone end} end}
-ISInventoryTransferAction={perform=function(a) return "vanilla" end}
-ISGrabItemAction={perform=ISInventoryTransferAction.perform}
+ISInventoryTransferAction={start=function(a) end,perform=function(a) return "vanilla" end}
+ISGrabItemAction={start=function(a) end,perform=ISInventoryTransferAction.perform}
 AnimalContextMenu={doAnimalBodyMenu=function() return "vanilla" end}
 ISToggleHutchDoor={start=function() end,perform=function() end}
 function getWorld() return {getMetaGrid=function() return {getZonesAt=function() return zones end} end,isHydroPowerOn=function() return power end} end
@@ -267,9 +267,9 @@ class Scanner(unittest.TestCase):
         self.lua.execute('''ISInventoryPaneContextMenu={}; handlers.OnGameStart()
             local item={getID=function() return 1 end,getDisplayName=function() return "Butter" end}
             local src={isInCharacterInventory=function() return false end}
-            local dst={isInCharacterInventory=function() return true end,getItemWithID=function(_,id) if id==1 then return item end end}
+            local dst={isInCharacterInventory=function() return true end,getItemWithID=function(_,id) if acquired and id==1 then return item end end}
             local a={character=me,srcContainer=src,destContainer=dst,queueList={{items={item, {getID=function() return 2 end}}}}}
-            assert(ISInventoryTransferAction.perform(a)=="vanilla")
+            ISInventoryTransferAction.start(a); assert(ISInventoryTransferAction.perform(a)=="vanilla"); acquired=true; KnoxScanner.poll()
             a.srcContainer=dst; ISInventoryTransferAction.perform(a)
             local body={getCustomName=function() return "Kid" end}
             assert(AnimalContextMenu.doAnimalBodyMenu({},0,body)=="vanilla")

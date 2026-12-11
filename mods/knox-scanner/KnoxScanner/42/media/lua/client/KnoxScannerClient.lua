@@ -42,34 +42,34 @@ local function watchActions()
             return result
         end
     end
-    -- Vanilla completes one queue group per call. MP transfers already reside in
-    -- the destination when the client completes their transaction.
+    -- The client's inventory update may arrive after the timed action leaves
+    -- its queue. Keep the requested IDs until the destination confirms them.
     local function watchPickup(actionType, floor)
-        local transfer = actionType.perform
-        actionType.perform = function(action)
-            local player, dest, group = action.character, action.destContainer, action.queueList[1]
-            if player ~= getSpecificPlayer(0) or not group or not S.on("enabled") or not S.on("loot")
-                or not dest:isInCharacterInventory(player) or (not floor and action.srcContainer:isInCharacterInventory(player)) then
-                return transfer(action)
-            end
-            local ids = {}
-            for i, entry in ipairs(group.items) do
+        local function remember(action)
+            local player, dst, group = action.character, action.destContainer, action.queueList[1]
+            if not S.state or not group or player ~= getSpecificPlayer(0) or not S.on("enabled") or not S.on("loot")
+                or not dst:isInCharacterInventory(player) or (not floor and action.srcContainer:isInCharacterInventory(player)) then return end
+            local pending = S.state.pendingLoot or {}
+            S.state.pendingLoot = pending
+            for _, entry in ipairs(group.items) do
                 local item = floor and entry:getItem() or entry
-                ids[i] = item:getID()
-            end
-            local result = transfer(action)
-            local picks, order = {}, {}
-            for _, id in ipairs(ids) do
-                local item = dest:getItemWithID(id)
-                if item then
-                    local name = item:getDisplayName()
-                    if not picks[name] then order[#order+1] = name end
-                    picks[name] = (picks[name] or 0) + 1
+                local id = item:getID()
+                if not pending[id] and not dst:getItemWithID(id) then
+                    pending[id] = {dest=dst, action=action}
                 end
             end
-            for _, name in ipairs(order) do
-                S.emit("loot", "A survivor picked up " .. (picks[name] > 1 and (picks[name] .. " x ") or "") .. name .. ".")
-            end
+        end
+        local start = actionType.start
+        actionType.start = function(action)
+            remember(action)
+            local result = start(action)
+            remember(action) -- The inventory action can merge more items at start.
+            return result
+        end
+        local transfer = actionType.perform
+        actionType.perform = function(action)
+            local result = transfer(action)
+            remember(action) -- Vanilla starts the next queued group here.
             return result
         end
     end

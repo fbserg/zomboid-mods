@@ -120,6 +120,29 @@ function S.zombiesNear(player)
     return count
 end
 
+local function confirmLoot(state)
+    local pending = state.pendingLoot
+    if not pending then return end
+    if not S.on("loot") then state.pendingLoot = nil; return end
+    local counts, order = {}, {}
+    for id, attempt in pairs(pending) do
+        local item = attempt.dest:getItemWithID(id)
+        if item then
+            local name = item:getDisplayName()
+            if not counts[name] then order[#order+1] = name end
+            counts[name] = (counts[name] or 0) + 1
+            pending[id] = nil
+        elseif not attempt.action.started then
+            attempt.polls = (attempt.polls or 0) + 1
+            if attempt.polls >= 3 then pending[id] = nil end
+        end
+    end
+    for _, name in ipairs(order) do
+        S.emit("loot", "A survivor picked up " .. (counts[name] > 1 and (counts[name] .. " x ") or "") .. name .. ".")
+    end
+    if not next(pending) then state.pendingLoot = nil end
+end
+
 -- Runs once a game minute. The first poll of a character records where things stand and
 -- reports nothing. A check whose tick box is off costs nothing.
 function S.poll()
@@ -165,6 +188,7 @@ function S.poll()
         return
     end
 
+    confirmLoot(was)
     if farm and was.farm == false then S.emit("farm", "A survivor reached farmland.") end
     was.x, was.y, was.farm = x, y, farm
     if day > was.day then S.emit("daybreak", "A new world day began.") end

@@ -1,7 +1,7 @@
 {
   "42/icon.png": "81346862f7ea5dcc71031d05e8c35ef8631e096aa7e14f9799a3edbb931c1d04",
-  "42/media/lua/client/KnoxScannerClient.lua": "dfd271b3bbf985d2b81907244b9fcafafa590275f5f1573c060e7e5f3f9d329c",
-  "42/media/lua/shared/KnoxScanner.lua": "897a5cbf1d7a3f8ef0e4fc91e9d591ad63108850ebcfaf7a2f360cd9e3dcf2df",
+  "42/media/lua/client/KnoxScannerClient.lua": "87f2b348e94d9778c1d59cd2dc152aa2302e3e21fc377aad65ee7f762fc6e1ed",
+  "42/media/lua/shared/KnoxScanner.lua": "c2ac7ed4d54d77c7f2b733bad727c75a850a6c5ec6d47762a0e7477c6b14dad2",
   "42/media/lua/shared/Translate/EN/IG_UI.json": "d744f08a5d6d884793e7448d468eec14b120a62b33a7b07b47ba62d3288363a7",
   "42/mod.info": "57262b470afcd0d71221f5bc00a7c72c7ebca03140b1b4de358c9a870eda29e4",
   "42/poster.png": "bf4c3288069c92d22711ab10fa129771884d48a3f6dff2ee37e57b27d1f4f9e4",
