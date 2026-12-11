@@ -108,6 +108,8 @@ local function performanceHorde(p)
     local before = #feed()
     local horde = S.zombiesNear(p)
     assert(horde >= S.HORDE_SIZE, 'Scan budget needs the real horde: ' .. horde)
+    -- Warm this populated-list path just as the quiet poll is warmed above.
+    for i=1,4000 do S.zombiesNear(p) end
     local scan = samples(function() S.zombiesNear(p) end, 500)
     local cooling = samples(pollMinute, 2000)
     assert(within(scan.p95 / horde, 0.0015), 'Zombie scan over budget: ' .. scan.p95 .. ' ms for ' .. horde .. ' zombies')

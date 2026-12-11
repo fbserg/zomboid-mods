@@ -62,7 +62,7 @@ function getCell() return {getZombieList=function()
     return {size=function() return #zombies end, get=function(_, i) return zombies[i+1] end} end} end
 function zombieAt(x, y) return {getX=function() return x end, getY=function() return y end} end
 me = {x=9000, y=9000, dead=false, room=nil, bites=0, health=100, kills=0, hours=24*11, localPlayer=true}
-function me:DistToSquared(other) return (other:getX() - self.x) ^ 2 + (other:getY() - self.y) ^ 2 end
+function me:getDistanceSq(other) return (other:getX() - self.x) ^ 2 + (other:getY() - self.y) ^ 2 end
 function me:getX() return self.x end
 function me:getY() return self.y end
 function me:getFullName() return 'Audrey Cook' end

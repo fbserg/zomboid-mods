@@ -4,7 +4,7 @@
   "42/media/lua/client/KnoxScannerGoods.lua": "b8fdd8b16d909b2ee03a8ee395e35ba1572bc84c1dbfe766cf5e528ea32d0110",
   "42/media/lua/client/KnoxScannerTravel.lua": "6994b19d7b5c82feb0f3b4a9a31b2c8d30a2f1a802d167fb68bec0529fcf113f",
   "42/media/lua/server/KnoxScannerServer.lua": "2570a2ced5722622f09ba9b947d7e8a889c3143ce0938383a59399df3dfbee46",
-  "42/media/lua/shared/KnoxScanner.lua": "fccfdfc5b8065a7d4b15d0b5f32acb2abe76d400f135c3539f64a5b105dd65c1",
+  "42/media/lua/shared/KnoxScanner.lua": "6197d5ea21c357045c072ac79818d332680b73e269ea2b245d15948ad00a54d3",
   "42/media/lua/shared/Translate/EN/IG_UI.json": "c6809755a1d162ed59fbea8c3aff627db5d9094b477c737b11f7743ad027c327",
   "42/media/lua/shared/Translate/EN/Sandbox.json": "ef04193dec0ed5042b14c4fdc844b4140d48b601a6a2436bdf8ee1ae80e62f00",
   "42/media/sandbox-options.txt": "3b73eb4c2d8b33057e6aea59700b1ef1573f0411bd733a426a8df306daa57a84",

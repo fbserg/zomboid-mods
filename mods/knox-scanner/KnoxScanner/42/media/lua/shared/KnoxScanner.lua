@@ -130,7 +130,7 @@ function S.zombiesNear(player)
     local zombies = getCell():getZombieList()
     local reach = S.HORDE_RADIUS * S.HORDE_RADIUS
     local count = 0
-    local distance, at = player.DistToSquared, zombies.get
+    local distance, at = player.getDistanceSq, zombies.get
     for i = 0, zombies:size() - 1 do
         if distance(player, at(zombies, i)) <= reach then count = count + 1 end
     end
