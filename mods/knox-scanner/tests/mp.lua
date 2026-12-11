@@ -25,6 +25,14 @@ Events.OnClientCommand.Add(function(module, command, player)
         local item = instanceItem("Base.DuctTape")
         item:setName(name .. "'s duct tape")
         player:getCurrentSquare():AddWorldInventoryItem(item, 0.5, 0.5, 0)
+    elseif command == 'goods' then
+        player:getStats():set(CharacterStat.HUNGER, 0.8)
+        syncPlayerStats(player, SyncPlayerStatsPacket.getBitMaskForStat(CharacterStat.HUNGER))
+        for _, kind in ipairs({'Base.Apple', 'Base.Sheet'}) do
+            local item = assert(player:getInventory():AddItem(kind), kind)
+            item:setName(name .. " probe " .. kind)
+            sendAddItemToContainer(player:getInventory(), item)
+        end
     elseif command == 'horde' then
         -- Both clients must finish their quiet checks before any zombie exists.
         wanted[name] = true

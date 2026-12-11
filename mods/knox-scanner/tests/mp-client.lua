@@ -182,6 +182,87 @@ local function scenario(args)
         run(function()
             local lines = feed()
             checkLine('loot', lines[#lines], "duct tape")
+        end)
+        local beforeGoods, tapeName, apple, sheet, initialHunger, initialRags
+        local inv = p:getInventory()
+        local function goodsWait(kind, ready, detail)
+            local age = 0
+            wait(kind .. ' inventory and feed', 2400, function()
+                age = age + 1
+                if age % 15 ~= 0 then return end
+                local observed = ready()
+                if observed then
+                    local lines = feed()
+                    for i = beforeGoods+1, #lines do
+                        if lines[i]:find('"kind":"' .. kind .. '"', 1, true) then
+                            local line = lines[i]
+                            for _, part in ipairs(detail()) do checkLine(kind, line, part) end
+                            assert(not line:find(role .. ' probe', 1, true), 'Private fixture label in ' .. line)
+                            return true
+                        end
+                    end
+                end
+                if age == 600 or age == 2100 then
+                    local pending = S.state.goodsPending
+                    print('PZ_TEST_GOODS ' .. role .. ' ' .. kind .. ' observed=' .. tostring(observed)
+                        .. ' pending=' .. tostring(pending ~= nil) .. ' lines added=' .. (#feed()-beforeGoods)
+                        .. ' queued=' .. #ISTimedActionQueue.getTimedActionQueue(p).queue)
+                end
+            end)
+        end
+        local function ragCount()
+            local items, count = inv:getItems(), 0
+            for i=0,items:size()-1 do
+                if items:get(i):getFullType() == 'Base.RippedSheets' then count = count + 1 end
+            end
+            return count
+        end
+        run(function()
+            beforeGoods = #feed()
+            local tape = assert(inv:getItemWithID(itemId), 'Picked-up tape missing')
+            tapeName = tape:getScriptItem():getDisplayName()
+            ISInventoryPaneContextMenu.dropItem(tape, 0)
+        end)
+        goodsWait('stash', function()
+            if inv:getItemWithID(itemId) then return false end
+            local objects = p:getCurrentSquare():getWorldObjects()
+            for i=0,objects:size()-1 do
+                if objects:get(i):getItem():getID() == itemId then return true end
+            end
+            return false
+        end, function() return {tapeName, 'on the ground'} end)
+        run(function() sendClientCommand(p, 'ScannerProbe', 'goods', {}) end)
+        wait('replicated apple and sheet', 1200, function()
+            local items = inv:getItems()
+            for i=0,items:size()-1 do
+                local item = items:get(i)
+                if item:getName() == role .. ' probe Base.Apple' then apple = item end
+                if item:getName() == role .. ' probe Base.Sheet' then sheet = item end
+            end
+            return apple and sheet
+        end)
+        run(function()
+            beforeGoods = #feed()
+            initialHunger = apple:getHungChange()
+            assert(apple:isFresh() and initialHunger < 0, 'Server apple must start fresh and whole')
+            ISTimedActionQueue.add(ISEatFoodAction:new(p, apple, 0.25))
+        end)
+        goodsWait('meal', function()
+            local current = inv:getItemWithID(apple:getID())
+            return current and current:getHungChange() > initialHunger
+        end, function() return {'25%', apple:getScriptItem():getDisplayName(), 'fresh'} end)
+        run(function()
+            beforeGoods = #feed()
+            initialRags = ragCount()
+            local recipe = assert(getScriptManager():getCraftRecipe('RipSheets'), 'Missing RipSheets recipe')
+            ISInventoryPaneContextMenu.OnNewCraft(sheet, recipe, 0, false)
+        end)
+        goodsWait('craft', function()
+            return not inv:getItemWithID(sheet:getID()) and ragCount() == initialRags + 10
+        end, function()
+            return {getScriptManager():FindItem('Base.RippedSheets'):getDisplayName(), sheet:getScriptItem():getDisplayName()}
+        end)
+        run(function()
             expectLine('town', function() S.state.town = nil; S.poll() end, '"place":"Muldraugh"')
             expectSilence('same town', S.poll)
             expectLine('bitten', function() body:getBodyPart(BodyPartType.Hand_L):SetBitten(true); S.poll() end)
