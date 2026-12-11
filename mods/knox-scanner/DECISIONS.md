@@ -45,3 +45,7 @@ the place, clock and character name. Each player still controls name attribution
 The default multiplayer journal is `Lua/KnoxScannerServer.txt`. Single-player
 and servers with the Server Journal sandbox option off use `Lua/KnoxScanner.txt`.
 Revisit if the stock server records the same observations and attribution.
+
+## 2026-12-11: host controls the shared journal
+
+Serg wants the complete named crew log even when a player disables personal events or names. With Server Journal enabled, clients collect all supported observations and the server attributes player actions from the sender’s character. Shared world events have no actor. The note and request key remain local controls. Revisit if the host needs per-category filters.

@@ -13,11 +13,11 @@ Create a webhook in the destination Discord channel’s integration settings. Do
 
 Paste the webhook at the hidden prompt and leave the relay running. It resumes from its last acknowledged event after a restart.
 
-Players who want credit by name turn on **Survivor names** under Options, Mods, Knox Scanner. Each player controls which observations their game sends.
+With **Server Journal** on, the host collects every supported event from every connected modded client and credits player actions by character name. Weather, power, the helicopter and daybreak have no actor. Each player controls their own on-screen notes.
 
 ## Events
 
-Each one has a tick box under Options, Mods, Knox Scanner, next to a master switch. Event switches start on. Character names are opt-in.
+In personal-journal mode, Options, Mods, Knox Scanner controls the master switch, event categories and optional character names.
 
 | Kind | Fires when |
 |---|---|
@@ -60,7 +60,7 @@ A line looks like this:
 {"username":"Knox Scanner","content":"\ud83d\udce1 horde | Muldraugh | day 12, 14:00 | A horde of about 45 zombies is closing in on a survivor.","kind":"horde","place":"Muldraugh","day":12,"hour":14,"text":"A horde of about 45 zombies is closing in on a survivor."}
 ```
 
-`username` and `content` make the line a ready Discord webhook message. `kind`, `place`, `day`, `hour` and `text` are for every other tool. Personal events include the in-game minute and, when enabled in Mod Options, the survivor’s character name in both the text and a `character` field. Loot reports give the exact count followed by the quoted item name, including custom labels. Named multiplayer trip and ignition lines append the game’s vehicle ID, for example `[vehicle 43]`. The JSON record also includes `vehicle_id`. The ID applies within the current server session. World events remain anonymous. Vehicle changes and equipment damage between samples can go unseen.
+`username` and `content` make the line a ready Discord webhook message. `kind`, `place`, `day`, `hour` and `text` are for every other tool. Personal events include the in-game minute and, in the host journal or when enabled in a personal journal, the survivor’s character name in both the text and a `character` field. Loot reports give the exact count followed by the quoted item name, including custom labels. Named multiplayer trip and ignition lines append the game’s vehicle ID, for example `[vehicle 43]`. The JSON record also includes `vehicle_id`. The ID applies within the current server session. World events remain anonymous. Vehicle changes and equipment damage between samples can go unseen.
 
 ## Single player and personal journals
 

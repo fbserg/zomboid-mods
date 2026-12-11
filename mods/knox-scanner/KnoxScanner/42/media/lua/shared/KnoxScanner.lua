@@ -52,7 +52,13 @@ S.TOGGLES = { "enabled", "note", "death", "bitten", "hurt", "town", "landmark", 
     "farm", "loot", "animal", "daybreak",
     "stash", "meal", "craft", "fence", "fall", "injury", "engine", "clothing" }
 
+local function sendsToHost()
+    local settings = SandboxVars.KnoxScanner
+    return settings and settings.ServerJournal and isClient()
+end
+
 function S.on(id)
+    if id ~= "note" and sendsToHost() then return true end
     return S.options:getOption(id):getValue()
 end
 
@@ -109,18 +115,17 @@ function S.emit(kind, text, vehicleId)
     if not (S.on("enabled") and S.on(kind)) then return end
     local player = getSpecificPlayer(0)
     if not player then return end
-    local named = S.on("names")
-    if isClient() and SandboxVars.KnoxScanner.ServerJournal then
+    if sendsToHost() then
         if #text > S.HOST_TEXT_LIMIT then
             -- Cut at an ASCII space so a long translated or custom item name stays valid Unicode.
             local prefix = string.sub(text, 1, S.HOST_TEXT_LIMIT - 3)
             text = (string.match(prefix, "^(.*) ") or "") .. "..."
         end
         sendClientCommand(player, "KnoxScanner", "report", {
-            kind=kind, text=text, named=named, vehicle=named and vehicleId or nil,
+            kind=kind, text=text, vehicle=vehicleId,
         })
     else
-        S.writeReport(S.FILE, player, kind, text, named, vehicleId)
+        S.writeReport(S.FILE, player, kind, text, S.on("names"), vehicleId)
     end
     if S.on("note") then S.note(player, kind) end
 end

@@ -103,6 +103,7 @@ class Scanner(unittest.TestCase):
         self.lua.execute("""
             function sendClientCommand(p, module, command, args)
                 assert(not args.character and not args.content)
+                args.named = false
                 args.character, args.username, args.content = 'Impostor', 'Fake', '@everyone'
                 args.file, args.day, args.place = 'Other.txt', 500, 'Invented'
                 handlers.OnClientCommand(module, command, p, args)
@@ -110,10 +111,13 @@ class Scanner(unittest.TestCase):
             opts.names=true
             KnoxScanner.emit('trip','A survivor rode in "Van".',43)
             KnoxScanner.emit('storm','A blizzard is rolling in.')
-            opts.names=false
+            for id in pairs(opts) do opts[id] = false end
             KnoxScanner.emit('trip','A survivor left the van.',43)
+            KnoxScanner.poll()
+            me.kills = 100
+            KnoxScanner.poll()
             """)
-        named, world, anonymous = [json.loads(line) for line in self.g.written.values()]
+        named, world, disembarked, milestone = [json.loads(line) for line in self.g.written.values()]
         self.assertEqual(self.g.lastFile, 'KnoxScannerServer.txt')
         self.assertEqual(named["username"], 'Knox Scanner')
         self.assertEqual((named["day"], named["place"]), (12, 'the countryside'))
@@ -121,8 +125,9 @@ class Scanner(unittest.TestCase):
         self.assertEqual(named["text"], 'Audrey Cook rode in "Van".')
         self.assertEqual(named["allowed_mentions"], {"parse": []})
         self.assertNotIn('character', world)
-        self.assertNotIn('character', anonymous)
-        self.assertNotIn('vehicle_id', anonymous)
+        self.assertEqual((disembarked['character'], disembarked['vehicle_id']), ('Audrey Cook', 43))
+        self.assertEqual((milestone['kind'], milestone['character']), ('kills', 'Audrey Cook'))
+        self.assertEqual(len(self.g.notes), 2)
         self.lua.execute("""
             local function report(args) handlers.OnClientCommand('KnoxScanner','report',me,args) end
             report({kind='enabled',text='a',named=false})
@@ -133,7 +138,7 @@ class Scanner(unittest.TestCase):
             SandboxVars.KnoxScanner.ServerJournal=false
             report({kind='trip',text='a',named=false})
             """)
-        self.assertEqual(len(self.g.written), 3)
+        self.assertEqual(len(self.g.written), 4)
 
     def test_host_keeps_unicode_custom_labels_inert_and_shortens_long_reports(self):
         self.lua.execute("function isServer() return true end; SandboxVars.KnoxScanner.ServerJournal=true")
@@ -144,11 +149,11 @@ class Scanner(unittest.TestCase):
         self.g.KnoxScanner.emit("loot", event)
         self.g.KnoxScanner.emit("label", 'A survivor renamed "Bag" to "' + '🧟' * 500 + '".')
         item, long_name = [json.loads(line) for line in self.g.written.values()]
-        self.assertEqual(item["text"], event)
+        self.assertEqual(item["text"], event.replace("A survivor", "Audrey Cook"))
         self.assertEqual(item["allowed_mentions"], {"parse": []})
-        self.assertNotIn("character", item)
+        self.assertEqual(item["character"], "Audrey Cook")
         self.assertEqual(long_name["kind"], "label")
-        self.assertEqual(long_name["text"], 'A survivor renamed "Bag" to...')
+        self.assertEqual(long_name["text"], 'Audrey Cook renamed "Bag" to...')
 
     def test_single_player_uses_local_journal_with_default_host_setting(self):
         self.lua.execute("function isClient() return false end; SandboxVars.KnoxScanner.ServerJournal=true")
