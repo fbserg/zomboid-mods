@@ -448,7 +448,9 @@
         "--multiplayer",
         "--rounds",
         "2",
-        "--reconnect"
+        "--reconnect",
+        "--sandbox",
+        "mods/knox-scanner/tests/local-sandbox.lua"
       ],
       "platform": "darwin",
       "shutdown_grace": 45
@@ -459,11 +461,15 @@
         "tools/pz-test/native.py",
         "mods/knox-scanner",
         "--multiplayer",
-        "--photos"
+        "--photos",
+        "--sandbox",
+        "mods/knox-scanner/tests/local-sandbox.lua"
       ],
       "platform": "darwin",
       "shutdown_grace": 45
     },
+    "scanner-host": {"command": ["python3", "tools/pz-test/native.py", "mods/knox-scanner", "--multiplayer", "--mp-fixture", "server-journal", "--rounds", "2", "--reconnect"], "platform": "darwin", "shutdown_grace": 45},
+    "scanner-host-release": {"command": ["python3", "tools/pz-test/native.py", "mods/knox-scanner", "--multiplayer", "--mp-fixture", "server-journal", "--rounds", "2", "--reconnect", "--workshop"], "platform": "darwin", "shutdown_grace": 45},
     "scanner-release": {
       "command": [
         "python3",
@@ -473,7 +479,9 @@
         "--rounds",
         "2",
         "--workshop",
-        "--reconnect"
+        "--reconnect",
+        "--sandbox",
+        "mods/knox-scanner/tests/local-sandbox.lua"
       ],
       "platform": "darwin",
       "shutdown_grace": 45

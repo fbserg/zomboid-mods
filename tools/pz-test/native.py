@@ -24,6 +24,7 @@ def main() -> None:
     parser.add_argument('--performance', action='store_true')
     parser.add_argument('--memory', action='store_true', help='Profile menu assets and repeated panel visits in one hidden client')
     parser.add_argument('--multiplayer', action='store_true')
+    parser.add_argument('--mp-fixture', default='mp', help='Basename for the server and matching -client Lua fixture')
     parser.add_argument('--workshop', action='store_true', help='Verify and test the downloaded published runtime')
     parser.add_argument('--photos', action='store_true', help='Capture the multiplayer fixture on Alice')
     parser.add_argument('--radarchery', action='store_true', help='Run the bow compatibility fixture with installed RadArchery')
@@ -58,7 +59,7 @@ def main() -> None:
     print('PZ_TEST_GAME_JAR_SHA256 '+hashlib.sha256((GAME/'projectzomboid.jar').read_bytes()).hexdigest(),flush=True)
     root = Path.cwd() / '.pz-native-cache'
     root.mkdir()
-    mode = 'memory' if args.memory else ('performance' if args.performance else ('mp' if args.multiplayer else 'engine'))
+    mode = 'memory' if args.memory else ('performance' if args.performance else (args.mp_fixture if args.multiplayer else 'engine'))
     upstream = fetch_upstream(root)
     photo = json.loads((mod/'tests/photos.json').read_text()) if args.photos else None
     spawn = photo['spawn'] if photo else [10628,10658,0]
@@ -190,7 +191,7 @@ def main() -> None:
                 if args.memory:
                     bootstrap='PZ_MEMORY_MOD_ID='+json.dumps(runtime.name)+'\n'+(mod/'tests/memory.lua').read_text()
                 else:
-                    bootstrap=spawn_lua+(mod/'tests/mp-client.lua').read_text().replace('@ROLE@',role)
+                    bootstrap=spawn_lua+(mod/f'tests/{args.mp_fixture}-client.lua').read_text().replace('@ROLE@',role)
                 if args.photos:
                     bootstrap += '\nPZ_PHOTO_ROLE = '+repr(role)+'\n'+(mod / 'tests/photos.lua').read_text()
                 if args.legacy_copy:

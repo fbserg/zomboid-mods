@@ -14,7 +14,7 @@ REQUIRED = ('portable','static','native','multiplayer','persistence','performanc
 
 
 def validate_gates(gates: dict, suites: dict) -> None:
-    for gate in REQUIRED:
+    for gate in dict.fromkeys((*REQUIRED, *gates)):
         entry=gates[gate]  # A missing requirement is an error, never a skipped pass.
         assert entry['suite'] in suites, f'Unknown {gate} suite: {entry["suite"]}'
 
@@ -54,7 +54,10 @@ def main() -> None:
     policy=json.loads((mod/'tests/checks.json').read_text())
     suites=json.loads((repo/'.project-tests.json').read_text())['suites']
     gates=dict(policy['gates'])
-    if args.published: gates['multiplayer']={'suite':policy['published_multiplayer_suite']}
+    if args.published:
+        gates['multiplayer']={'suite':policy['published_multiplayer_suite']}
+        if 'published_host_suite' in policy:
+            gates['host_journal']={'suite':policy['published_host_suite']}
     validate_gates(gates,suites)
     game_hash=hashlib.sha256((GAME/'projectzomboid.jar').read_bytes()).hexdigest()
     assert game_hash==policy['game_jar_sha256'],'Installed game changed. Recheck the build and update the declared engine pin.'
@@ -64,7 +67,7 @@ def main() -> None:
     results={};completed={}
     report={'mod':mod.name,'build':policy['build'],'game_jar_sha256':game_hash,'support_limits':policy['limits'],'mode':'fast' if args.fast else ('published' if args.published else 'release'),'source_fingerprint':stamp,'gates':results,'outcome':'incomplete'}
     (output/'report.json').write_text(json.dumps(report,indent=2)+'\n')
-    for gate in (('portable','static') if args.fast else REQUIRED):
+    for gate in (('portable','static') if args.fast else dict.fromkeys((*REQUIRED, *gates))):
         entry=gates[gate];suite=entry['suite']
         if suite not in completed:
             assert fingerprint(mod,repo)==stamp,'Source changed between check phases'

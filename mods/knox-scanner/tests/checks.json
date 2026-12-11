@@ -21,6 +21,9 @@
     "performance": {
       "suite": "scanner-qualified-mp",
       "artifact": ".pz-native-cache/Alice/Lua/scanner-performance.json"
+    },
+    "host_journal": {
+      "suite": "scanner-host"
     }
   },
   "limits": {
@@ -31,5 +34,6 @@
     "compatibility": "Vanilla Build 42.22.2, no dependencies. The feed format beyond Discord webhooks and the shipped scripts is unverified against third-party tools."
   },
   "game_jar_sha256": "3c4a7c5f149d784758c6fb5f8fa85f3a21d572e38bc081400e89035f8120d287",
-  "published_multiplayer_suite": "scanner-release"
+  "published_multiplayer_suite": "scanner-release",
+  "published_host_suite": "scanner-host-release"
 }
