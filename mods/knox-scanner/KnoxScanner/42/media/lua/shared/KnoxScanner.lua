@@ -1,9 +1,4 @@
--- Knox Scanner writes notable events of the local player to Zomboid/Lua/KnoxScanner.txt.
--- Each line is JSON with plain fields (kind, place, day, hour, text) and a ready Discord
--- message ("username", "content"), so a one-line tail command can post it to a webhook
--- and any other tool can read the fields.
--- A dedicated server loads this file and does nothing with it. The client file adds the
--- options and the event hooks.
+-- One JSON object per line in the host or local journal.
 
 KnoxScanner = KnoxScanner or {}
 local S = KnoxScanner
@@ -84,12 +79,9 @@ function S.note(player, kind)
     HaloTextHelper.addText(player, getText("IGUI_KnoxScanner_sent", kind))
 end
 
-function S.emit(kind, text, vehicleId)
-    if not (S.on("enabled") and S.on(kind)) then return end
-    local player = getSpecificPlayer(0)
-    if not player then return end
+function S.writeReport(file, player, kind, text, named, vehicleId)
     local actor
-    if S.on("names") and kind ~= "power" and kind ~= "storm" and kind ~= "helicopter" and kind ~= "daybreak" then
+    if named and kind ~= "power" and kind ~= "storm" and kind ~= "helicopter" and kind ~= "daybreak" then
         actor = player:getFullName()
         text = string.gsub(text, "^[Aa] survivor", function() return actor end)
         text = string.gsub(text, "closing in on a survivor%.$", function() return "closing in on " .. actor .. "." end)
@@ -101,7 +93,7 @@ function S.emit(kind, text, vehicleId)
     local place = S.townAt(player:getX(), player:getY()) or "the countryside"
     local content = kind .. " | " .. place .. " | day " .. day .. ", " .. (hour < 10 and "0" or "") .. hour .. string.format(":%02d | ", minute) .. text
     if actor and vehicleId then content = content .. " [vehicle " .. vehicleId .. "]" end
-    local writer = getFileWriter(S.FILE, true, true)
+    local writer = getFileWriter(file, true, true)
     -- 📡 is the satellite antenna emoji as a JSON escape, so the file stays ASCII.
     writer:write('{"username":"Knox Scanner","content":"\\ud83d\\udce1 ' .. string.sub(S.quoted(content), 2)
         .. ',"kind":' .. S.quoted(kind) .. ',"place":' .. S.quoted(place) .. ',"day":' .. day .. ',"hour":' .. hour
@@ -109,6 +101,20 @@ function S.emit(kind, text, vehicleId)
         .. (actor and vehicleId and ',"vehicle_id":' .. vehicleId or "")
         .. ',"allowed_mentions":{"parse":[]},"text":' .. S.quoted(text) .. '}\n')
     writer:close()
+end
+
+function S.emit(kind, text, vehicleId)
+    if not (S.on("enabled") and S.on(kind)) then return end
+    local player = getSpecificPlayer(0)
+    if not player then return end
+    local named = S.on("names")
+    if isClient() and SandboxVars.KnoxScanner.ServerJournal then
+        sendClientCommand(player, "KnoxScanner", "report", {
+            kind=kind, text=text, named=named, vehicle=named and vehicleId or nil,
+        })
+    else
+        S.writeReport(S.FILE, player, kind, text, named, vehicleId)
+    end
     if S.on("note") then S.note(player, kind) end
 end
 

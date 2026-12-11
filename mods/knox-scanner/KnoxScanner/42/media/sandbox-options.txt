@@ -1,0 +1,7 @@
+VERSION = 1,
+option KnoxScanner.ServerJournal
+{
+    type = boolean,
+    default = true,
+    page = KnoxScanner,
+}

@@ -1,0 +1,5 @@
+{
+    "Sandbox_KnoxScanner": "Knox Scanner",
+    "Sandbox_ServerJournal": "Write one multiplayer journal on the host",
+    "Sandbox_ServerJournal_tooltip": "Write reports to the host's Lua/KnoxScannerServer.txt. Switch off to write a separate Lua/KnoxScanner.txt on each client."
+}

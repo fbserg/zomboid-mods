@@ -6,8 +6,10 @@ from lupa.lua51 import LuaRuntime
 
 LUA = Path(__file__).resolve().parents[1] / "KnoxScanner/42/media/lua"
 FIXTURE = r'''
+SandboxVars = {KnoxScanner={ServerJournal=false}}
 written = {}
 function getFileWriter(name, create, append)
+    lastFile = name
     assert(create and append)
     if not name:match("%.txt$") then return nil end -- the real game refuses other extensions
     return {write=function(_, text) written[#written+1] = text end, close=function() end}
@@ -94,6 +96,49 @@ class Scanner(unittest.TestCase):
 
     def lines(self):
         return [json.loads(line)["content"] for line in self.g.written.values()]
+
+    def test_host_builds_rows_from_sender_and_discards_untrusted_fields(self):
+        self.lua.execute("function isServer() return true end; SandboxVars.KnoxScanner.ServerJournal=true")
+        self.lua.execute((LUA / "server/KnoxScannerServer.lua").read_text())
+        self.lua.execute("""
+            function sendClientCommand(p, module, command, args)
+                assert(not args.character and not args.content)
+                args.character, args.username, args.content = 'Impostor', 'Fake', '@everyone'
+                args.file, args.day, args.place = 'Other.txt', 500, 'Invented'
+                handlers.OnClientCommand(module, command, p, args)
+            end
+            opts.names=true
+            KnoxScanner.emit('trip','A survivor rode in "Van".',43)
+            KnoxScanner.emit('storm','A blizzard is rolling in.')
+            opts.names=false
+            KnoxScanner.emit('trip','A survivor left the van.',43)
+            """)
+        named, world, anonymous = [json.loads(line) for line in self.g.written.values()]
+        self.assertEqual(self.g.lastFile, 'KnoxScannerServer.txt')
+        self.assertEqual(named["username"], 'Knox Scanner')
+        self.assertEqual((named["day"], named["place"]), (12, 'the countryside'))
+        self.assertEqual((named["character"], named["vehicle_id"]), ('Audrey Cook', 43))
+        self.assertEqual(named["text"], 'Audrey Cook rode in "Van".')
+        self.assertEqual(named["allowed_mentions"], {"parse": []})
+        self.assertNotIn('character', world)
+        self.assertNotIn('character', anonymous)
+        self.assertNotIn('vehicle_id', anonymous)
+        self.lua.execute("""
+            local function report(args) handlers.OnClientCommand('KnoxScanner','report',me,args) end
+            report({kind='enabled',text='a',named=false})
+            report({kind='invented',text='a',named=true})
+            report({kind='loot',text={},named=true})
+            report({kind='trip',text='x',vehicle='bad',named=true})
+            report({kind='loot',text=string.rep('x',1601),named=true})
+            SandboxVars.KnoxScanner.ServerJournal=false
+            report({kind='trip',text='a',named=false})
+            """)
+        self.assertEqual(len(self.g.written), 3)
+
+    def test_single_player_uses_local_journal_with_default_host_setting(self):
+        self.lua.execute("function isClient() return false end; SandboxVars.KnoxScanner.ServerJournal=true")
+        self.g.KnoxScanner.emit("request", "A survivor is asking for a broadcast.")
+        self.assertEqual(self.g.lastFile, 'KnoxScanner.txt')
 
     def test_first_poll_reports_nothing(self):
         self.g.me.x, self.g.me.y, self.g.me.bites = 10800, 9900, 1

@@ -33,3 +33,15 @@ Reopen if the shared runner gains a client performance mode.
 ## 2026-12-08: optional character attribution
 
 Crew radio needs to connect eyewitness reports from different clients. People may enable character names for their personal reports. Shared world events stay anonymous so the radio can combine matching reports. Revisit if parties need multiple characters with the same name in one world.
+
+## 2026-12-10: one multiplayer journal on the host
+
+Serg asked for one server feed without a relay on each player's computer. In a
+two-client session, the stock server logged connections, chat, perks and commands.
+Both clients reported a named duct-tape pickup and a kill milestone that the stock
+logs did not describe. Keep the existing client observations and send each
+enabled report through the game's multiplayer connection. The host supplies
+the place, clock and character name. Each player still controls name attribution.
+The default multiplayer journal is `Lua/KnoxScannerServer.txt`. Single-player
+and servers with the Server Journal sandbox option off use `Lua/KnoxScanner.txt`.
+Revisit if the stock server records the same observations and attribution.
