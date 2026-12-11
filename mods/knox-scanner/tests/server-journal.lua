@@ -1,4 +1,5 @@
-local players, recorded = {}, {}
+local players = {}
+local consumed, vehicleId = 0, nil
 local round = 1
 
 Events.OnServerStarted.Add(function()
@@ -23,26 +24,51 @@ local function measureBurst()
     print("PZ_TEST_PASS host journal three_append_p95_ms=" .. p95 .. " budget_ms=6 samples=" .. #samples)
 end
 
-local function checkJournal()
+local world = {power=true, helicopter=true, storm=true, daybreak=true}
+-- Each client completes its batch before the next starts, so even world events can
+-- be traced to a single sender without test-only fields in the runtime protocol.
+local function checkBatch(name)
+    local S = KnoxScanner
     local reader = assert(getFileReader("KnoxScannerServer.txt", false), "Missing host journal")
-    local named, anonymous = 0, 0
-    local character = players.Alice:getFullName()
+    for i = 1, consumed do assert(reader:readLine(), "Journal truncated") end
+    local seen, count = {}, 0
     while true do
         local line = reader:readLine()
         if not line then break end
-        if line:find('"kind":"kills"', 1, true) then
-            assert(line:find('"character":' .. KnoxScanner.quoted(character), 1, true), "Wrong actor on named event")
-            assert(line:find(character .. " has killed ", 1, true), "Missing kill milestone")
-            named = named + 1
-        elseif line:find('"kind":"request"', 1, true) then
-            assert(not line:find('"character":', 1, true), "Anonymous character disclosed")
-            assert(line:find('A survivor is asking for a broadcast.', 1, true), "Missing broadcast request")
-            anonymous = anonymous + 1
+        local kind = assert(line:match('"kind":"([a-z]+)"'), "Missing event kind")
+        assert(not seen[kind], "Duplicate " .. kind .. " from " .. name)
+        seen[kind] = true
+        local actor = not world[kind] and players[name]:getFullName()
+        if actor then
+            assert(line:find('"character":' .. S.quoted(actor), 1, true), "Wrong character for " .. kind)
+        else
+            assert(not line:find('"character":', 1, true), "Character disclosed on " .. kind)
         end
+        if actor and (kind == "engine" or kind == "trip") then
+            assert(line:find('"vehicle_id":' .. vehicleId .. ',', 1, true), "Wrong vehicle on " .. kind)
+            assert(line:find("[vehicle " .. vehicleId .. "]", 1, true), "Missing vehicle in content")
+        else
+            assert(not line:find('"vehicle_id":', 1, true) and not line:find("[vehicle ", 1, true), "Unexpected vehicle")
+        end
+        assert(line:find('"allowed_mentions":{"parse":[]}', 1, true), "Unsafe mentions")
+        if kind == "loot" then
+            assert(line:find(S.quoted((actor or "A survivor") .. ' picked up 1 x "Café @everyone".'), 1, true),
+                "Custom label changed in transit")
+        end
+        count = count + 1
     end
     reader:close()
-    assert(named == round and anonymous == round, "Wrong host count: named=" .. named .. " anonymous=" .. anonymous)
-    print("PZ_TEST_PASS host journal round=" .. round .. " named=" .. named .. " anonymous=" .. anonymous)
+    for _, kind in ipairs(S.TOGGLES) do
+        if kind ~= "enabled" and kind ~= "note" then assert(seen[kind], "Missing " .. kind .. " from " .. name) end
+    end
+    assert(count == #S.TOGGLES - 2, "Unexpected host report count: " .. count)
+    consumed = consumed + count
+    print("PZ_TEST_PASS host journal round=" .. round .. " player=" .. name .. " personal_options=off"
+        .. " distinct_kinds=" .. count .. " total_rows=" .. consumed)
+end
+
+local function requestBatch(name)
+    sendServerCommand(players[name], "JournalProbe", "record", {vehicle=vehicleId})
 end
 
 Events.OnClientCommand.Add(function(module, command, player)
@@ -51,19 +77,23 @@ Events.OnClientCommand.Add(function(module, command, player)
     if command == "ready" then
         players[name] = player
         if players.Alice and players.Beth then
-            for _, p in pairs(players) do sendServerCommand(p, "JournalProbe", "record", {}) end
+            if not vehicleId then
+                local p = players.Alice
+                local square = getCell():getGridSquare(math.floor(p:getX()) + 3, math.floor(p:getY()), 0)
+                vehicleId = assert(addVehicleDebug("Base.Van", IsoDirections.N, nil, square), "Van spawn failed"):getId()
+            end
+            requestBatch("Alice")
         end
     elseif command == "recorded" then
-        recorded[name] = true
-        if not (recorded.Alice and recorded.Beth) then return end
-        checkJournal()
-        if round == PZ_TEST_ROUNDS then
+        checkBatch(name)
+        if name == "Alice" then
+            requestBatch("Beth")
+        elseif round == PZ_TEST_ROUNDS then
             measureBurst()
             for _, p in pairs(players) do sendServerCommand(p, "JournalProbe", "finish", {}) end
-            print("PZ_TEST_SERVER_PASS both players in host journal after " .. round .. " rounds")
+            print("PZ_TEST_SERVER_PASS both players in host journal after " .. round .. " rounds, rows=" .. consumed)
         else
             round = round + 1
-            recorded = {}
             players.Beth = nil
             print("PZ_TEST_RECONNECT_READY")
         end
