@@ -16,7 +16,7 @@ Events.OnConnected.Add(function()
 end)
 Events.OnConnectFailed.Add(function(message) print('PZ_TEST_FAIL connect ' .. role .. ' ' .. tostring(message)) end)
 
-local S
+local S, testVehicleId
 local ticks, sent, done = 0, false, false
 local queue, notes, startLines, beforeHorde = {}, 0, 0, 0
 local MARK = '{"username":"Knox Scanner","content":"\\ud83d\\udce1 '
@@ -295,6 +295,64 @@ local function scenario(args)
             expectLine('label', function() ISInventoryPaneContextMenu:onRenameBagClick(okButton, p, bag) end, p:getFullName())
             assert(bag:getName() == label, 'Scanner interfered with vanilla rename')
             expectSilence('same label', function() ISInventoryPaneContextMenu:onRenameBagClick(okButton, p, bag) end)
+        end)
+        if role == 'Alice' then
+            local butter, firstButterLine = {}, 0
+            run(function() sendClientCommand(p, 'ScannerProbe', 'butter', {}) end)
+            wait('three server-placed sticks of butter', 1200, function()
+                butter = {}
+                local objects = p:getCurrentSquare():getWorldObjects()
+                for i=0,objects:size()-1 do
+                    local o = objects:get(i)
+                    if o:getItem():getFullType() == 'Base.Butter' then butter[#butter+1] = o end
+                end
+                return #butter == 3
+            end)
+            run(function()
+                firstButterLine = #feed()+1
+                getPlayerLoot(0):refreshBackpacks()
+                for _, object in ipairs(butter) do ISWorldObjectContextMenu.onGrabWItem({}, object, 0) end
+            end)
+            wait('three credited butter pickups', 1800, function()
+                local counted, lines = 0, feed()
+                for i=firstButterLine,#lines do
+                    local line=lines[i]
+                    if line:find('"kind":"loot"',1,true) and line:find('"character":"' .. p:getFullName() .. '"',1,true)
+                        and line:find("Butter",1,true) then
+                        counted = counted + (tonumber(line:match("picked up (%d+) x ")) or 1)
+                    end
+                end
+                assert(counted<=3, 'Duplicate butter pickups')
+                if counted==3 then print('PZ_TEST_PASS three attributed butter pickups') end
+                return counted==3
+            end)
+            local van, originalX, originalY
+            run(function() sendClientCommand(p, 'ScannerProbe', 'car', {}) end)
+            wait('the server van to replicate', 1800, function()
+                van = testVehicleId and getVehicleById(testVehicleId)
+                return van ~= nil
+            end)
+            run(function()
+                originalX, originalY = p:getX(), p:getY()
+                van:enter(0, p)
+                assert(van:getDriver() == p, 'Fixture driver seat is empty')
+                expectLine('trip', S.poll, '[vehicle ' .. testVehicleId .. ']')
+                ISVehicleMenu.onStartEngine(p)
+            end)
+            wait('manual ignition report', 1200, function()
+                for _, line in ipairs(feed()) do
+                    if line:find('"kind":"engine"',1,true) and line:find("driver's seat",1,true)
+                        and line:find('fuel gauge at',1,true) and line:find('[vehicle ' .. testVehicleId .. ']',1,true) then return true end
+                end
+            end)
+            run(function()
+                van:exit(p)
+                p:setX(originalX); p:setY(originalY); p:setLastX(originalX); p:setLastY(originalY)
+                p:setCurrent(getCell():getGridSquare(math.floor(originalX), math.floor(originalY),0))
+                expectLine('trip', S.poll, '[vehicle ' .. testVehicleId .. ']')
+            end)
+        end
+        run(function()
             option('names'):setValue(false)
             expectLine('power', function() getWorld():setHydroPowerOn(false); S.poll() end)
             expectSilence('power back', function() getWorld():setHydroPowerOn(true); S.poll() end)
@@ -389,6 +447,7 @@ Events.OnServerCommand.Add(function(module, command, args)
     if module ~= 'ScannerProbe' then return end
     local p = getSpecificPlayer(0)
     if command == 'reset' then ticks = 0; sent = false; done = false; queue = {}; notes = 0; startLines = #feed() end
+    if command == 'car' then testVehicleId = args.id end
     if command == 'go' then scenario(args) end
     if command == 'die' then
         local before = #feed()

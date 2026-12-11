@@ -25,6 +25,12 @@ Events.OnClientCommand.Add(function(module, command, player)
         local item = instanceItem("Base.DuctTape")
         item:setName(name .. "'s duct tape")
         player:getCurrentSquare():AddWorldInventoryItem(item, 0.5, 0.5, 0)
+    elseif command == 'butter' then
+        for i = 1, 3 do player:getCurrentSquare():AddWorldInventoryItem(instanceItem('Base.Butter'), 0.5, 0.5, 0) end
+    elseif command == 'car' then
+        local square = getCell():getGridSquare(math.floor(player:getX()) + 3, math.floor(player:getY()), 0)
+        local vehicle = assert(addVehicleDebug("Base.Van", IsoDirections.N, nil, square), "Van spawn failed")
+        sendServerCommand(player, 'ScannerProbe', 'car', {id=vehicle:getId()})
     elseif command == 'goods' then
         player:getStats():set(CharacterStat.HUNGER, 0.8)
         syncPlayerStats(player, SyncPlayerStatsPacket.getBitMaskForStat(CharacterStat.HUNGER))
