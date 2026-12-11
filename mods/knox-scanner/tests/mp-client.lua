@@ -232,7 +232,23 @@ local function scenario(args)
             return false
         end, function() return {tapeName, 'on the ground'} end)
         run(function() sendClientCommand(p, 'ScannerProbe', 'goods', {}) end)
-        wait('replicated apple and sheet', 1200, function()
+        local floorApple, floorSheet
+        wait('server placed apple and sheet', 1200, function()
+            local objects = p:getCurrentSquare():getWorldObjects()
+            for i=0,objects:size()-1 do
+                local object = objects:get(i)
+                local name = object:getItem():getName()
+                if name == role .. ' probe Base.Apple' then floorApple = object end
+                if name == role .. ' probe Base.Sheet' then floorSheet = object end
+            end
+            return floorApple and floorSheet
+        end)
+        run(function()
+            getPlayerLoot(0):refreshBackpacks()
+            ISWorldObjectContextMenu.onGrabWItem({}, floorApple, 0)
+            ISWorldObjectContextMenu.onGrabWItem({}, floorSheet, 0)
+        end)
+        wait('picked up apple and sheet', 1200, function()
             local items = inv:getItems()
             for i=0,items:size()-1 do
                 local item = items:get(i)

@@ -35,9 +35,9 @@ Events.OnClientCommand.Add(function(module, command, player)
         player:getStats():set(CharacterStat.HUNGER, 0.8)
         syncPlayerStats(player, SyncPlayerStatsPacket.getBitMaskForStat(CharacterStat.HUNGER))
         for _, kind in ipairs({'Base.Apple', 'Base.Sheet'}) do
-            local item = assert(player:getInventory():AddItem(kind), kind)
+            local item = assert(instanceItem(kind), kind)
             item:setName(name .. " probe " .. kind)
-            sendAddItemToContainer(player:getInventory(), item)
+            player:getCurrentSquare():AddWorldInventoryItem(item, 0.5, 0.5, 0)
         end
     elseif command == 'horde' then
         -- Both clients must finish their quiet checks before any zombie exists.
