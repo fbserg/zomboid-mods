@@ -41,7 +41,12 @@ function getGameTime() return {
     getHelicopterDay1=function() return clock.heliDay end,
     getHelicopterStartHour=function() return clock.heliStart end, getHelicopterEndHour=function() return clock.heliEnd end} end
 power = true
-function getWorld() return {isHydroPowerOn=function() return power end} end
+zones = {size=function() return mapZone and 1 or 0 end,get=function() return {getType=function() return mapZone end} end}
+ISInventoryTransferAction={perform=function(a) return "vanilla" end}
+ISGrabItemAction={perform=ISInventoryTransferAction.perform}
+AnimalContextMenu={doAnimalBodyMenu=function() return "vanilla" end}
+ISToggleHutchDoor={start=function() end,perform=function() end}
+function getWorld() return {getMetaGrid=function() return {getZonesAt=function() return zones end} end,isHydroPowerOn=function() return power end} end
 zombies = {}
 function getCell() return {getZombieList=function()
     scans = scans + 1
@@ -243,6 +248,40 @@ class Scanner(unittest.TestCase):
         self.g.handlers.LevelPerk(self.g.me, "Tailoring", 10, True)
         self.assertEqual(len(self.lines()), 1)
         self.assertIn("level 10 in Tailoring", self.lines()[0])
+
+    def test_farm_visit_then_new_shared_day(self):
+        self.poll()
+        self.g.mapZone, self.g.me.x, self.g.opts.names = "FarmLand", 9100, True
+        self.poll()
+        self.poll()
+        self.g.clock.age += 24
+        self.poll()
+        rows = [json.loads(line) for line in self.g.written.values()]
+        self.assertEqual([r["kind"] for r in rows], ["farm", "daybreak"])
+        self.assertEqual(rows[0]["character"], "Audrey Cook")
+        self.assertNotIn("character", rows[1])
+        self.assertEqual(rows[1]["day"], 13)
+
+    def test_loot_and_observed_animal_outcomes(self):
+        self.poll()
+        self.lua.execute('''ISInventoryPaneContextMenu={}; handlers.OnGameStart()
+            local item={getID=function() return 1 end,getDisplayName=function() return "Butter" end}
+            local src={isInCharacterInventory=function() return false end}
+            local dst={isInCharacterInventory=function() return true end,getItemWithID=function(_,id) if id==1 then return item end end}
+            local a={character=me,srcContainer=src,destContainer=dst,queueList={{items={item, {getID=function() return 2 end}}}}}
+            assert(ISInventoryTransferAction.perform(a)=="vanilla")
+            a.srcContainer=dst; ISInventoryTransferAction.perform(a)
+            local body={getCustomName=function() return "Kid" end}
+            assert(AnimalContextMenu.doAnimalBodyMenu({},0,body)=="vanilla")
+            AnimalContextMenu.doAnimalBodyMenu({},0,body)
+            local h={closed=true,getObjectIndex=function() return 1 end,isDoorClosed=function(o) return o.closed end}
+            a.hutch=h; ISToggleHutchDoor.start(a); h.closed=false; ISToggleHutchDoor.perform(a)
+            ''')
+        self.poll()
+        self.poll()
+        rows = [json.loads(line) for line in self.g.written.values()]
+        self.assertEqual([r["kind"] for r in rows], ["loot", "animal", "animal"])
+        self.assertTrue(all(word in row["text"] for word,row in zip(("Butter", "Kid", "hutch"),rows)))
 
     def test_dead_player_is_not_polled(self):
         self.poll()

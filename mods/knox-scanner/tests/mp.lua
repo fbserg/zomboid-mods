@@ -21,6 +21,10 @@ Events.OnClientCommand.Add(function(module, command, player)
     if command == 'ready' then
         ready[name] = true; players[name] = player
         print('PZ_TEST_READY ' .. name .. ' round=' .. round)
+    elseif command == 'loot' then
+        local item = instanceItem("Base.DuctTape")
+        item:setName(name .. "'s duct tape")
+        player:getCurrentSquare():AddWorldInventoryItem(item, 0.5, 0.5, 0)
     elseif command == 'horde' then
         -- Both clients must finish their quiet checks before any zombie exists.
         wanted[name] = true

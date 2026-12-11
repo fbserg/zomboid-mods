@@ -25,6 +25,10 @@ Each one has a tick box under Options, Mods, Knox Scanner, next to a master swit
 | `recovery` | Health reaches 70 after a reading below 50. |
 | `label` | Rename a bag, map or food using the usual inventory menu. Records the old and new names once the change succeeds. |
 | `skill` | Reach level five or ten in a skill. |
+| `farm` | You cross onto an area the map marks Farm or FarmLand. |
+| `loot` | A transfer from an external container or a floor pickup puts an item in your inventory or bag. |
+| `animal` | You inspect an animal carcass in the world, or the hutch door is open after your open-door action. The report cannot identify a killer, wound or escaped animal. |
+| `daybreak` | The shared world-age day advances while you play. This anonymous marker can trigger a recap. |
 | `request` | You press the "Request a broadcast" key. Unbound by default |
 
 "Show a note" puts a short note above your character each time a line is written.

@@ -44,5 +44,13 @@
     "IGUI_KnoxScanner_label": "Renamed items",
     "IGUI_KnoxScanner_label_tip": "Record the old and new names when you rename a bag, map or food.",
     "IGUI_KnoxScanner_skill": "Skill milestones",
-    "IGUI_KnoxScanner_skill_tip": "Reach level five or ten in a skill."
+    "IGUI_KnoxScanner_skill_tip": "Reach level five or ten in a skill.",
+    "IGUI_KnoxScanner_farm": "Farm visits",
+    "IGUI_KnoxScanner_farm_tip": "Enter mapped farmland.",
+    "IGUI_KnoxScanner_loot": "Loot pickups",
+    "IGUI_KnoxScanner_loot_tip": "Items transferred from the world into your inventory or bags.",
+    "IGUI_KnoxScanner_animal": "Animal encounters",
+    "IGUI_KnoxScanner_animal_tip": "Inspect an animal carcass or see a hutch door open.",
+    "IGUI_KnoxScanner_daybreak": "Daily radio clock",
+    "IGUI_KnoxScanner_daybreak_tip": "Write a shared clock marker when a new world day starts."
 }

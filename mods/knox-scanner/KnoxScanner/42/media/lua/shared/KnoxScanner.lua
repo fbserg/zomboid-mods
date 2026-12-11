@@ -51,7 +51,8 @@ S.LANDMARKS = {
 
 -- Tick boxes in Mod Options, in display order. Every event kind is one of these ids.
 S.TOGGLES = { "enabled", "note", "death", "bitten", "hurt", "town", "landmark", "helicopter", "power",
-    "storm", "horde", "kills", "days", "request", "trip", "fight", "recovery", "breakage", "label", "skill" }
+    "storm", "horde", "kills", "days", "request", "trip", "fight", "recovery", "breakage", "label", "skill",
+    "farm", "loot", "animal", "daybreak" }
 
 function S.on(id)
     return S.options:getOption(id):getValue()
@@ -87,7 +88,7 @@ function S.emit(kind, text)
     local player = getSpecificPlayer(0)
     if not player then return end
     local actor
-    if S.on("names") and kind ~= "power" and kind ~= "storm" and kind ~= "helicopter" then
+    if S.on("names") and kind ~= "power" and kind ~= "storm" and kind ~= "helicopter" and kind ~= "daybreak" then
         actor = player:getFullName()
         text = string.gsub(text, "^[Aa] survivor", function() return actor end)
         text = string.gsub(text, "closing in on a survivor%.$", function() return "closing in on " .. actor .. "." end)
@@ -144,13 +145,36 @@ function S.poll()
         local room = square and square:getRoom()
         landmark = room and S.landmarkIn(room:getName())
     end
+    local day = math.floor(time:getWorldAgeHours() / 24) + 1
+    local x, y = math.floor(player:getX()), math.floor(player:getY())
     local was = S.state
+    local farm = was and was.farm
+    if not S.on("farm") then
+        farm = nil
+    elseif not was or was.x ~= x or was.y ~= y or farm == nil then
+        farm = false
+        local zones = getWorld():getMetaGrid():getZonesAt(x, y, 0)
+        for i = 0, (zones and zones:size() or 0) - 1 do
+            local kind = zones:get(i):getType()
+            if kind == "Farm" or kind == "FarmLand" then farm = true; break end
+        end
+    end
     if not was then
-        S.state = { vehicle = vehicle, held = held, usable = usable, kills = kills, age = time:getWorldAgeHours(), town = town, landmark = landmark, bites = bites, hurt = health < 50, killMark = killMark,
+        S.state = { x = x, y = y, farm = farm, day = day, vehicle = vehicle, held = held, usable = usable, kills = kills, age = time:getWorldAgeHours(), town = town, landmark = landmark, bites = bites, hurt = health < 50, killMark = killMark,
             power = power, helicopter = helicopter, hordeAt = -S.HORDE_COOLDOWN_HOURS }
         return
     end
 
+    if farm and was.farm == false then S.emit("farm", "A survivor reached farmland.") end
+    was.x, was.y, was.farm = x, y, farm
+    if day > was.day then S.emit("daybreak", "A new world day began.") end
+    was.day = day
+    if was.hutch then
+        if was.hutch:getObjectIndex() >= 0 and not was.hutch:isDoorClosed() then
+            S.emit("animal", "A survivor saw the animal hutch door open.")
+        end
+        was.hutch = nil
+    end
     if not S.on("trip") then was.ride, was.origin = nil, nil end
     if vehicle ~= was.vehicle then
         if vehicle then

@@ -1,1 +1,1 @@
-0.2.0: Records vehicle trips, five-kill bursts, recoveries, broken equipment, renamed bags and food, and skill milestones. Personal reports can include the survivor’s name. All events now carry the in-game minute.
+0.3.0: Reports mapped farm visits, loot pickups, examined animal carcasses, opened hutch doors and shared world-day changes for crew radio.

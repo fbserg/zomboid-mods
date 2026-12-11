@@ -125,7 +125,7 @@ local function scenario(args)
             end
             assert(S.requestKey.type == 'keybind' and S.requestKey:getValue() == 0, 'Request key must start unbound')
             local info = assert(getModInfoByID('KnoxScanner'), 'Mod panel metadata missing')
-            assert(info:getModVersion() == '0.2.0' and info:getPosterCount() == 3, 'Wrong mod panel version or posters')
+            assert(info:getModVersion() == '0.3.0' and info:getPosterCount() == 3, 'Wrong mod panel version or posters')
             assert(getTexture(info:getIcon()), 'Mod icon does not load')
             for i = 0, info:getPosterCount() - 1 do assert(getTexture(info:getPoster(i)), 'Mod poster does not load') end
             assert(getText('IGUI_KnoxScanner_town') == 'Towns' and getText('IGUI_KnoxScanner_sent', 'town') == 'Scanner: town', 'Translations did not load')
@@ -148,6 +148,27 @@ local function scenario(args)
     end)
     if args.round == 1 then
         run(function()
+            expectLine('daybreak', function() S.state.day = S.state.day - 1; S.poll() end, 'new world day')
+            sendClientCommand(p, 'ScannerProbe', 'loot', {})
+        end)
+        local floorItem
+        wait('server placed duct tape', 1000, function()
+            local list = p:getCurrentSquare():getWorldObjects()
+            for i=0,list:size()-1 do
+                local object = list:get(i)
+                if object:getItem():getName() == role .. "'s duct tape" then floorItem = object; return true end
+            end
+        end)
+        run(function()
+            ISTimedActionQueue.add(ISGrabItemAction:new(p, floorItem, 20))
+        end)
+        wait('confirmed local loot pickup', 1400, function()
+            local lines = feed()
+            return #lines > 0 and lines[#lines]:find('"kind":"loot"', 1, true)
+        end)
+        run(function()
+            local lines = feed()
+            checkLine('loot', lines[#lines], "duct tape")
             expectLine('town', function() S.state.town = nil; S.poll() end, '"place":"Muldraugh"')
             expectSilence('same town', S.poll)
             expectLine('bitten', function() body:getBodyPart(BodyPartType.Hand_L):SetBitten(true); S.poll() end)

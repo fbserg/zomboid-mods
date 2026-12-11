@@ -1,9 +1,9 @@
 {
   "42/icon.png": "81346862f7ea5dcc71031d05e8c35ef8631e096aa7e14f9799a3edbb931c1d04",
-  "42/media/lua/client/KnoxScannerClient.lua": "00388b5b84068c332e45260b08f3df6dce6df676d34180d8ff3e110c3f7970bd",
-  "42/media/lua/shared/KnoxScanner.lua": "61113dc2048c245fdf38ab5064b95dae1d8b5ded999465f2c66fedd13d94d262",
-  "42/media/lua/shared/Translate/EN/IG_UI.json": "1d50ef2e60a7c5085decbd9c5250de86061a3792898407c5467acee138c89349",
-  "42/mod.info": "7e8996f6ae47626b50d8a9f5a07da1f8580e2957ee6527dd4c409bdd68adc094",
+  "42/media/lua/client/KnoxScannerClient.lua": "dfd271b3bbf985d2b81907244b9fcafafa590275f5f1573c060e7e5f3f9d329c",
+  "42/media/lua/shared/KnoxScanner.lua": "897a5cbf1d7a3f8ef0e4fc91e9d591ad63108850ebcfaf7a2f360cd9e3dcf2df",
+  "42/media/lua/shared/Translate/EN/IG_UI.json": "d744f08a5d6d884793e7448d468eec14b120a62b33a7b07b47ba62d3288363a7",
+  "42/mod.info": "57262b470afcd0d71221f5bc00a7c72c7ebca03140b1b4de358c9a870eda29e4",
   "42/poster.png": "bf4c3288069c92d22711ab10fa129771884d48a3f6dff2ee37e57b27d1f4f9e4",
   "42/poster_1.png": "0bf5ba9ed9659beb7a7c83885884ca4e3a1364b7b7a979c9dd4b1c81d2a38c2c",
   "42/poster_2.png": "5c031ebcdba6dadfdfc36807056aa501377cfc8f8bb9b1a65ceed4af6325ecd0",

@@ -1,7 +1,7 @@
 name=Knox Scanner
 id=KnoxScanner
 author=ModeratExtremist
-modversion=0.2.0
+modversion=0.3.0
 versionMin=42.22.0
 category=features
 url=https://github.com/fbserg/zomboid-mods/tree/main/mods/knox-scanner
@@ -9,7 +9,7 @@ icon=icon.png
 poster=poster.png
 poster=poster_1.png
 poster=poster_2.png
-description=Knox Scanner writes the big moments of your run to a small text file, one line each: deaths, bites, bad injuries, towns, landmarks, the helicopter, the power grid, storms, hordes and milestones. <LINE> <LINE>
+description=Knox Scanner writes the big moments of your run to a small text file, one line each: deaths, fights, farm visits, loot pickups, animal encounters and the start of each new world day. <LINE> <LINE>
 description=<H2> What to do with it <LINE> <TEXT>
 description=A one-line command outside the game posts each line to a Discord channel. From there a bot, a stream overlay or your smart lights can react. The mod page has the commands. <LINE> <LINE>
 description=<H2> Controls <LINE> <TEXT>
