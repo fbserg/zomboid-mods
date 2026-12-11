@@ -9,7 +9,7 @@ end
 Events.OnClientCommand.Add(function(module, command, player, args)
     if module ~= "KnoxScanner" or command ~= "report" or not SandboxVars.KnoxScanner.ServerJournal then return end
     if not player or type(args) ~= "table" or not kinds[args.kind] then return end
-    if type(args.text) ~= "string" or #args.text == 0 or #args.text > 1600 then return end
+    if type(args.text) ~= "string" or #args.text == 0 or #args.text > S.HOST_TEXT_LIMIT then return end
     if type(args.named) ~= "boolean" then return end
     local vehicle = args.vehicle
     if vehicle ~= nil and (not args.named or (args.kind ~= "trip" and args.kind ~= "engine")

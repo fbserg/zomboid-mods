@@ -5,6 +5,8 @@ local S = KnoxScanner
 
 -- The game only opens ini, cfg, txt, log and json files for mods.
 S.FILE = "KnoxScanner.txt"
+-- ceiling: leave room in Discord's 2,000-character message for attribution, place and clock.
+S.HOST_TEXT_LIMIT = 1600
 S.HORDE_SIZE = 40
 S.HORDE_RADIUS = 20
 S.HORDE_COOLDOWN_HOURS = 6
@@ -109,6 +111,11 @@ function S.emit(kind, text, vehicleId)
     if not player then return end
     local named = S.on("names")
     if isClient() and SandboxVars.KnoxScanner.ServerJournal then
+        if #text > S.HOST_TEXT_LIMIT then
+            -- Cut at an ASCII space so a long translated or custom item name stays valid Unicode.
+            local prefix = string.sub(text, 1, S.HOST_TEXT_LIMIT - 3)
+            text = (string.match(prefix, "^(.*) ") or "") .. "..."
+        end
         sendClientCommand(player, "KnoxScanner", "report", {
             kind=kind, text=text, named=named, vehicle=named and vehicleId or nil,
         })

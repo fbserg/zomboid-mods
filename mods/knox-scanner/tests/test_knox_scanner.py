@@ -135,6 +135,21 @@ class Scanner(unittest.TestCase):
             """)
         self.assertEqual(len(self.g.written), 3)
 
+    def test_host_keeps_unicode_custom_labels_inert_and_shortens_long_reports(self):
+        self.lua.execute("function isServer() return true end; SandboxVars.KnoxScanner.ServerJournal=true")
+        self.lua.execute((LUA / "server/KnoxScannerServer.lua").read_text())
+        self.lua.execute("function sendClientCommand(p,m,c,a) handlers.OnClientCommand(m,c,p,a) end")
+        label = 'Café 🧟 "北門" @everyone <@123456789012345678>'
+        event = f'A survivor picked up 1 x "{label}".'
+        self.g.KnoxScanner.emit("loot", event)
+        self.g.KnoxScanner.emit("label", 'A survivor renamed "Bag" to "' + '🧟' * 500 + '".')
+        item, long_name = [json.loads(line) for line in self.g.written.values()]
+        self.assertEqual(item["text"], event)
+        self.assertEqual(item["allowed_mentions"], {"parse": []})
+        self.assertNotIn("character", item)
+        self.assertEqual(long_name["kind"], "label")
+        self.assertEqual(long_name["text"], 'A survivor renamed "Bag" to...')
+
     def test_single_player_uses_local_journal_with_default_host_setting(self):
         self.lua.execute("function isClient() return false end; SandboxVars.KnoxScanner.ServerJournal=true")
         self.g.KnoxScanner.emit("request", "A survivor is asking for a broadcast.")
